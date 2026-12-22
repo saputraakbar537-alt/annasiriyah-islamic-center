@@ -10,12 +10,113 @@
   <header>
     <h1>Annasiriyah Islamic Center</h1>
     <p>Yayasan, Pendidikan, dan Pesantren</p>
+    <nav>
+      <a href="#units">Profil Unit</a>
+      <a href="#staff">Direktori</a>
+      <a href="#announcements">Pengumuman</a>
+      <a href="#request">Layanan Informasi</a>
+      <a href="admin.html">Admin</a>
+    </nav>
   </header>
+
   <main>
     <section>
       <h2>Selamat Datang</h2>
-      <p>Portal informasi resmi dalam tahap pengembangan MVP.</p>
+      <p>Portal informasi resmi Annasiriyah Islamic Center.</p>
+    </section>
+
+    <section id="units">
+      <h2>Profil Unit</h2>
+      <div id="units-list">Memuat data...</div>
+    </section>
+
+    <section id="staff">
+      <h2>Direktori Guru &amp; Pembina</h2>
+      <div id="staff-list">Memuat data...</div>
+    </section>
+
+    <section id="announcements">
+      <h2>Pengumuman &amp; Agenda</h2>
+      <div id="announcements-list">Memuat data...</div>
+    </section>
+
+    <section id="request">
+      <h2>Layanan Informasi Publik</h2>
+      <form id="info-request-form">
+        <label>Nama Lengkap <input type="text" name="requester_name" required></label>
+        <label>Kontak (WA/Email) <input type="text" name="contact_info" required></label>
+        <label>Unit Tujuan
+          <select name="unit_target" required>
+            <option value="yayasan">Yayasan</option>
+            <option value="sekolah">Sekolah</option>
+            <option value="pesantren">Pesantren</option>
+          </select>
+        </label>
+        <label>Subjek <input type="text" name="subject" required></label>
+        <label>Pesan <textarea name="message" required></textarea></label>
+        <button type="submit">Kirim Permohonan</button>
+      </form>
+      <p id="form-status"></p>
     </section>
   </main>
+
+  <script type="module">
+    import { loadUnits, loadStaff, loadAnnouncements, submitInformationRequest } from "./js/app.js";
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    async function initPage() {
+      try {
+        const [units, staff, announcements] = await Promise.all([
+          loadUnits(),
+          loadStaff(),
+          loadAnnouncements()
+        ]);
+
+        const unitsEl = document.getElementById("units-list");
+        unitsEl.innerHTML = units.length
+          ? units.map(u => `<article><h3>${esc(u.name)}</h3><p>${esc(u.description)}</p></article>`).join("")
+          : "<p>Belum ada profil unit terbit.</p>";
+
+        const staffEl = document.getElementById("staff-list");
+        staffEl.innerHTML = staff.length
+          ? staff.map(s => `<div><strong>${esc(s.full_name)}</strong> — ${esc(s.role_title)}</div>`).join("")
+          : "<p>Belum ada data direktori terbit.</p>";
+
+        const annEl = document.getElementById("announcements-list");
+        annEl.innerHTML = announcements.length
+          ? announcements.map(a => `<article><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></article>`).join("")
+          : "<p>Belum ada pengumuman terbit.</p>";
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    initPage();
+
+    const form = document.getElementById("info-request-form");
+    const statusEl = document.getElementById("form-status");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      statusEl.textContent = "Mengirim...";
+      try {
+        await submitInformationRequest({
+          requester_name: fd.get("requester_name"),
+          contact_info: fd.get("contact_info"),
+          unit_target: fd.get("unit_target"),
+          subject: fd.get("subject"),
+          message: fd.get("message")
+        });
+        statusEl.textContent = "Permohonan informasi berhasil dikirim.";
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Gagal mengirim permohonan.";
+      }
+    });
+  </script>
 </body>
 </html>
