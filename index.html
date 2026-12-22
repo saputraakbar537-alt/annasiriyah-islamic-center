@@ -7,114 +7,188 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>Annasiriyah Islamic Center</h1>
-    <p>Yayasan, Pendidikan, dan Pesantren</p>
-    <nav>
-      <a href="#units">Profil Unit</a>
-      <a href="#staff">Direktori</a>
-      <a href="#announcements">Pengumuman</a>
-      <a href="#request">Layanan Informasi</a>
-      <a href="admin.html">Admin</a>
-    </nav>
+  <header class="site-header">
+    <div class="container nav-container">
+      <a class="brand" href="#">
+        <span class="brand-logo"><span class="logo-fallback">A</span></span>
+        <span class="brand-text">
+          <strong>ANNASIRIYAH</strong>
+          <span>ISLAMIC CENTER</span>
+        </span>
+      </a>
+      <nav class="main-nav">
+        <a href="#about">Beranda</a>
+        <a href="#units">Profil Unit</a>
+        <a href="#staff">Direktori</a>
+        <a href="#announcements">Pengumuman</a>
+        <a href="#request">Layanan Informasi</a>
+      </nav>
+      <a class="admin-link" href="admin.html">Admin</a>
+    </div>
   </header>
 
   <main>
-    <section>
-      <h2>Selamat Datang</h2>
-      <p>Portal informasi resmi Annasiriyah Islamic Center.</p>
+    <section class="hero">
+      <div class="container hero-content">
+        <h1>Annasiriyah Islamic Center</h1>
+        <p>Portal informasi resmi Yayasan, Pendidikan, dan Pondok Pesantren.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#units">Lihat Profil Unit</a>
+          <a class="btn-outline" href="#request">Ajukan Permohonan Informasi</a>
+        </div>
+      </div>
     </section>
 
-    <section id="units">
-      <h2>Profil Unit</h2>
-      <div id="units-list">Memuat data...</div>
+    <section id="about" class="section about-section">
+      <div class="container about-grid">
+        <div class="about-content">
+          <h3>Selamat Datang</h3>
+          <p>Portal informasi resmi Annasiriyah Islamic Center.</p>
+          <a class="text-link" href="#announcements">Baca pengumuman terbaru</a>
+        </div>
+        <div class="about-highlight">
+          <h3>Lingkup Lembaga</h3>
+          <p>Yayasan, unit pendidikan, dan Pondok Pesantren.</p>
+        </div>
+      </div>
     </section>
 
-    <section id="staff">
-      <h2>Direktori Guru &amp; Pembina</h2>
-      <div id="staff-list">Memuat data...</div>
+    <section id="units" class="section units-section">
+      <div class="container">
+        <div class="section-heading"><h2>Profil Unit</h2></div>
+        <div id="units-list" class="data-grid">
+          <div class="loading-state">Memuat data...</div>
+        </div>
+      </div>
     </section>
 
-    <section id="announcements">
-      <h2>Pengumuman &amp; Agenda</h2>
-      <div id="announcements-list">Memuat data...</div>
+    <section id="staff" class="section staff-section">
+      <div class="container">
+        <div class="section-heading"><h2>Direktori Guru &amp; Pembina</h2></div>
+        <div id="staff-list" class="data-grid">
+          <div class="loading-state">Memuat data...</div>
+        </div>
+      </div>
     </section>
 
-    <section id="request">
-      <h2>Layanan Informasi Publik</h2>
-      <form id="info-request-form">
-        <label>Nama Lengkap <input type="text" name="requester_name" required></label>
-        <label>Kontak (WA/Email) <input type="text" name="contact_info" required></label>
-        <label>Unit Tujuan
-          <select name="unit_target" required>
-            <option value="yayasan">Yayasan</option>
-            <option value="sekolah">Sekolah</option>
-            <option value="pesantren">Pesantren</option>
-          </select>
-        </label>
-        <label>Subjek <input type="text" name="subject" required></label>
-        <label>Pesan <textarea name="message" required></textarea></label>
-        <button type="submit">Kirim Permohonan</button>
-      </form>
-      <p id="form-status"></p>
+    <section id="announcements" class="section announcements-section">
+      <div class="container">
+        <div class="section-heading"><h2>Pengumuman &amp; Agenda</h2></div>
+        <div id="announcements-list" class="data-grid">
+          <div class="loading-state">Memuat data...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="request" class="section request-section">
+      <div class="container request-grid">
+        <div class="request-intro">
+          <h2>Layanan Informasi Publik</h2>
+          <p>Isi formulir ini untuk mengirim pertanyaan atau permohonan informasi.</p>
+        </div>
+        <div class="request-card">
+          <form id="info-request-form">
+            <label>Nama Lengkap <input type="text" name="requester_name" required></label>
+            <label>Kontak (WA/Email) <input type="text" name="contact_info" required></label>
+            <label>Unit Tujuan
+              <select name="unit_target" required>
+                <option value="yayasan">Yayasan</option>
+                <option value="sekolah">Sekolah</option>
+                <option value="pesantren">Pesantren</option>
+              </select>
+            </label>
+            <label>Subjek <input type="text" name="subject" required></label>
+            <label>Pesan <textarea name="message" rows="5" required></textarea></label>
+            <button type="submit" id="submit-button">Kirim Permohonan</button>
+            <p id="form-status" role="status"></p>
+          </form>
+        </div>
+      </div>
     </section>
   </main>
 
-  <script type="module">
-    import { loadUnits, loadStaff, loadAnnouncements, submitInformationRequest } from "./js/app.js";
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div>
+        <h3>ANNASIRIYAH ISLAMIC CENTER</h3>
+        <p>Yayasan, Pendidikan, dan Pesantren</p>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; Annasiriyah Islamic Center</p>
+        <a href="#">Kembali ke atas</a>
+      </div>
+    </div>
+  </footer>
 
+  <script type="module">
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, m => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[m]));
 
-    async function initPage() {
+    const message = (text, isError = false) =>
+      `<div class="data-message${isError ? " error" : ""}"><p>${esc(text)}</p></div>`;
+
+    const listIds = ["units-list", "staff-list", "announcements-list"];
+    const form = document.getElementById("info-request-form");
+    const statusEl = document.getElementById("form-status");
+    const button = document.getElementById("submit-button");
+
+    async function renderList(id, load, card, emptyText) {
+      const el = document.getElementById(id);
       try {
-        const [units, staff, announcements] = await Promise.all([
-          loadUnits(),
-          loadStaff(),
-          loadAnnouncements()
-        ]);
-
-        const unitsEl = document.getElementById("units-list");
-        unitsEl.innerHTML = units.length
-          ? units.map(u => `<article><h3>${esc(u.name)}</h3><p>${esc(u.description)}</p></article>`).join("")
-          : "<p>Belum ada profil unit terbit.</p>";
-
-        const staffEl = document.getElementById("staff-list");
-        staffEl.innerHTML = staff.length
-          ? staff.map(s => `<div><strong>${esc(s.full_name)}</strong> — ${esc(s.role_title)}</div>`).join("")
-          : "<p>Belum ada data direktori terbit.</p>";
-
-        const annEl = document.getElementById("announcements-list");
-        annEl.innerHTML = announcements.length
-          ? announcements.map(a => `<article><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></article>`).join("")
-          : "<p>Belum ada pengumuman terbit.</p>";
+        const rows = await load();
+        el.innerHTML = rows.length ? rows.map(card).join("") : message(emptyText);
       } catch (err) {
         console.error(err);
+        el.innerHTML = message("Data gagal dimuat: " + (err?.message || err), true);
       }
     }
 
-    initPage();
+    let app = null;
+    try {
+      app = await import("./js/app.js");
+    } catch (err) {
+      console.error(err);
+      listIds.forEach(id => {
+        document.getElementById(id).innerHTML =
+          message("app.js atau supabase.js gagal dimuat: " + err.message, true);
+      });
+    }
 
-    const form = document.getElementById("info-request-form");
-    const statusEl = document.getElementById("form-status");
+    if (app) {
+      renderList("units-list", app.loadUnits,
+        u => `<article class="data-card"><h3>${esc(u.name)}</h3><p>${esc(u.description)}</p></article>`,
+        "Belum ada profil unit terbit.");
+      renderList("staff-list", app.loadStaff,
+        s => `<article class="data-card staff-card"><h3>${esc(s.full_name)}</h3><p>${esc(s.role_title)}</p></article>`,
+        "Belum ada data direktori terbit.");
+      renderList("announcements-list", app.loadAnnouncements,
+        a => `<article class="data-card"><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></article>`,
+        "Belum ada pengumuman terbit.");
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const fd = new FormData(form);
+      if (!app) {
+        statusEl.className = "error-message";
+        statusEl.textContent = "Formulir belum tersambung ke database.";
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form));
+      button.disabled = true;
+      statusEl.className = "";
       statusEl.textContent = "Mengirim...";
       try {
-        await submitInformationRequest({
-          requester_name: fd.get("requester_name"),
-          contact_info: fd.get("contact_info"),
-          unit_target: fd.get("unit_target"),
-          subject: fd.get("subject"),
-          message: fd.get("message")
-        });
+        await app.submitInformationRequest(data);
+        statusEl.className = "success-message";
         statusEl.textContent = "Permohonan informasi berhasil dikirim.";
         form.reset();
       } catch (err) {
         console.error(err);
-        statusEl.textContent = "Gagal mengirim permohonan.";
+        statusEl.className = "error-message";
+        statusEl.textContent = "Gagal mengirim permohonan: " + (err?.message || err);
+      } finally {
+        button.disabled = false;
       }
     });
   </script>
