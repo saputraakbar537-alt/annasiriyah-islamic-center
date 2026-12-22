@@ -1,0 +1,51 @@
+import { supabase } from "./supabase.js";
+
+export async function loadUnits() {
+  const { data, error } = await supabase
+    .from("profiles_units")
+    .select("*")
+    .eq("is_published", true)
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function loadStaff() {
+  const { data, error } = await supabase
+    .from("staff_directory")
+    .select("*")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function loadAnnouncements() {
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("*")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function submitInformationRequest(payload) {
+  const { data, error } = await supabase
+    .from("information_requests")
+    .insert([{
+      requester_name: payload.requester_name,
+      contact_info: payload.contact_info,
+      unit_target: payload.unit_target,
+      subject: payload.subject,
+      message: payload.message
+    }])
+    .select("id, created_at")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
