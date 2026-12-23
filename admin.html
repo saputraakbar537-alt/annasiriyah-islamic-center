@@ -1122,6 +1122,73 @@ async function loadOrganizationDiagram() {
       </div>
     `).join("")
     : "<p>Belum ada kotak jabatan. Klik Tambah Kotak Jabatan.</p>";
+  // FUNGSI GESER KOTAK JABATAN
+  let activeNode = null;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  canvas.onpointerdown = function(event) {
+    const card = event.target.closest("[data-org-node]");
+
+    if (!card || event.target.closest("button")) return;
+
+    activeNode = card;
+
+    const rect = card.getBoundingClientRect();
+
+    offsetX = event.clientX - rect.left;
+    offsetY = event.clientY - rect.top;
+
+    card.style.cursor = "grabbing";
+    canvas.setPointerCapture(event.pointerId);
+  };
+
+  canvas.onpointermove = function(event) {
+    if (!activeNode) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const x = event.clientX - rect.left
+      + canvas.scrollLeft - offsetX;
+
+    const y = event.clientY - rect.top
+      + canvas.scrollTop - offsetY;
+
+    activeNode.style.left = Math.max(0, x) + "px";
+    activeNode.style.top = Math.max(0, y) + "px";
+  };
+
+  canvas.onpointerup = async function(event) {
+    if (!activeNode) return;
+
+    const card = activeNode;
+    activeNode = null;
+
+    card.style.cursor = "grab";
+
+    const x = parseFloat(card.style.left) || 0;
+    const y = parseFloat(card.style.top) || 0;
+    const id = card.dataset.orgNode;
+
+    const { error } = await supabase
+      .from("leadership_nodes")
+      .update({
+        position_x: x,
+        position_y: y,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", id);
+
+    if (error) {
+      say("Gagal menyimpan posisi: " + error.message, true);
+    } else {
+      say("Posisi kotak berhasil disimpan.");
+    }
+  };
+
+  canvas.onpointercancel = function() {
+    activeNode = null;
+  };
 }
   // ==============================
   // MENU DAN NAVIGASI
