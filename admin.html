@@ -1405,7 +1405,71 @@ if (current === "leadership_profiles") {
     if (!button || busy) return;
 
     const { action, id } = button.dataset;
+    // EDIT KOTAK JABATAN ORGANISASI
+    if (action === "organization-edit") {
+      const { data: node, error: readError } = await supabase
+        .from("leadership_nodes")
+        .select("id, position, full_name")
+        .eq("id", id)
+        .single();
 
+      if (readError || !node) {
+        return say("Gagal membaca data jabatan.", true);
+      }
+
+      const newPosition = prompt(
+        "Masukkan nama jabatan:",
+        node.position
+      );
+
+      if (newPosition === null) return;
+
+      if (!newPosition.trim()) {
+        return say("Nama jabatan tidak boleh kosong.", true);
+      }
+
+      const newName = prompt(
+        "Masukkan nama pemegang jabatan:",
+        node.full_name || ""
+      );
+
+      if (newName === null) return;
+
+      const { error } = await supabase
+        .from("leadership_nodes")
+        .update({
+          position: newPosition.trim(),
+          full_name: newName.trim() || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", id);
+
+      if (error) {
+        return say("Gagal mengubah jabatan: " + error.message, true);
+      }
+
+      say("Jabatan berhasil diperbarui.");
+      await loadOrganizationDiagram();
+      return;
+    }
+
+    // HAPUS KOTAK JABATAN ORGANISASI
+    if (action === "organization-delete") {
+      if (!confirm("Yakin ingin menghapus kotak jabatan ini?")) return;
+
+      const { error } = await supabase
+        .from("leadership_nodes")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        return say("Gagal menghapus jabatan: " + error.message, true);
+      }
+
+      say("Kotak jabatan berhasil dihapus.");
+      await loadOrganizationDiagram();
+      return;
+    }
     if (action === "export-csv") {
       exportCSV();
       return;
