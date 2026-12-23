@@ -167,6 +167,19 @@
         ["created_at", "Waktu"]
       ]
     }
+     },
+    leadership_profiles: {
+      label: "Profil Pimpinan",
+      order: "sort_order",
+      fields: [
+        ["full_name", "Nama Lengkap", "text"],
+        ["position", "Jabatan", "text"],
+        ["biography", "Biografi", "textarea"],
+        ["education", "Riwayat Pendidikan", "textarea"],
+        ["period", "Periode Jabatan", "text"],
+        ["sort_order", "Urutan Tampil", "number"]
+      ]
+    }
   };
 
   let current = "profiles_units";
@@ -745,6 +758,197 @@
   }
 
   // ==============================
+  // FORM KHUSUS PROFIL PIMPINAN
+  // ==============================
+
+  function drawLeadershipForm(row = null) {
+    editingId = row ? String(row.id) : null;
+    $("editor").hidden = false;
+
+    $("editor").innerHTML = `
+      <h3>${row ? "Edit" : "Tambah"} Profil Pimpinan</h3>
+
+      <label>Nama Lengkap
+        <input name="full_name" value="${esc(row?.full_name)}" required>
+      </label>
+
+      <label>Jabatan
+        <input name="position" value="${esc(row?.position)}"
+          placeholder="Contoh: Ketua Yayasan" required>
+      </label>
+
+      <label>Biografi
+        <textarea name="biography" rows="4">${esc(row?.biography)}</textarea>
+      </label>
+
+      <label>Riwayat Pendidikan
+        <textarea name="education" rows="3">${esc(row?.education)}</textarea>
+      </label>
+
+      <label>Periode Jabatan
+        <input name="period" value="${esc(row?.period)}"
+          placeholder="Contoh: 2025–2030">
+      </label>
+
+      <label>Foto Pimpinan
+        <input type="file" name="leader_photo"
+          accept="image/jpeg,image/png,image/webp">
+      </label>
+
+      ${row?.image_url ? `
+        <p>Foto saat ini:</p>
+        <img src="${esc(row.image_url)}"
+          alt="Foto pimpinan"
+          style="width:130px;height:150px;object-fit:cover;border-radius:10px">
+      ` : ""}
+
+      <label>Urutan Tampilan
+        <input type="number" name="sort_order" min="0"
+          value="${esc(row?.sort_order ?? 0)}" required>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" name="is_active"
+          ${row ? (row.is_active ? "checked" : "") : "checked"}>
+        Tampilkan di website
+      </label>
+
+      <button class="retry-button">Simpan Profil Pimpinan</button>
+      <button type="button" class="retry-button"
+        data-action="cancel">Batal</button>
+    `;
+  }
+
+  // ==============================
+  // SIMPAN DAN MUAT PROFIL PIMPINAN
+  // ==============================
+
+  async function saveLeadership(form) {
+    const formData = new FormData(form);
+    const photo = formData.get("leader_photo");
+
+    const values = {
+      full_name: String(formData.get("full_name") || "").trim(),
+      position: String(formData.get("position") || "").trim(),
+      biography: formData.get("biography") || null,
+      education: formData.get("education") || null,
+      period: formData.get("period") || null,
+      sort_order: Number(formData.get("sort_order") || 0),
+      is_active: formData.has("is_active"),
+      updated_at: new Date().toISOString()
+    };
+
+    if (!values.full_name || !values.position) {
+      return say("Nama dan jabatan wajib diisi.", true);
+    }
+
+    let uploadedPath = null;
+
+    if (photo && photo.size > 0) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+        return say("Foto harus JPG, PNG, atau WebP.", true);
+      }
+
+      if (photo.size > 5 * 1024 * 1024) {
+        return say("Ukuran foto maksimal 5 MB.", true);
+      }
+
+      const extension = photo.type === "image/png"
+        ? "png"
+        : photo.type === "image/webp"
+          ? "webp"
+          : "jpg";
+
+      uploadedPath = "leaders/" + crypto.randomUUID() + "." + extension;
+
+      const { error: uploadError } = await supabase.storage
+        .from("website-media")
+        .upload(uploadedPath, photo, {
+          contentType: photo.type,
+          upsert: false
+        });
+
+      if (uploadError) {
+        return say("Gagal mengunggah foto: " + uploadError.message, true);
+      }
+
+      const { data: publicData } = supabase.storage
+        .from("website-media")
+        .getPublicUrl(uploadedPath);
+
+      values.image_url = publicData.publicUrl;
+    }
+
+    const query = editingId
+      ? supabase.from("leadership_profiles")
+          .update(values).eq("id", editingId)
+      : supabase.from("leadership_profiles")
+          .insert(values);
+
+    const { error } = await query;
+
+    if (error) {
+      if (uploadedPath) {
+        await supabase.storage.from("website-media").remove([uploadedPath]);
+      }
+
+      return say("Gagal menyimpan profil: " + error.message, true);
+    }
+
+    say("Profil pimpinan berhasil disimpan.");
+    editingId = null;
+    drawLeadershipForm();
+    await loadLeadership();
+  }
+
+  async function loadLeadership() {
+    $("list").textContent = "Memuat profil pimpinan...";
+
+    const { data, error } = await supabase
+      .from("leadership_profiles")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (current !== "leadership_profiles") return;
+
+    if (error) {
+      $("list").textContent = "";
+      return say("Gagal memuat profil pimpinan: " + error.message, true);
+    }
+
+    rows = data || [];
+
+    $("list").innerHTML = rows.length
+      ? rows.map(row => `
+        <div class="data-card">
+          ${row.image_url ? `
+            <img src="${esc(row.image_url)}"
+              alt="Foto ${esc(row.full_name)}"
+              style="width:110px;height:130px;object-fit:cover;border-radius:9px">
+          ` : ""}
+          <p><strong>Nama:</strong> ${esc(row.full_name)}</p>
+          <p><strong>Jabatan:</strong> ${esc(row.position)}</p>
+          <p><strong>Biografi:</strong> ${esc(row.biography || "-")}</p>
+          <p><strong>Pendidikan:</strong> ${esc(row.education || "-")}</p>
+          <p><strong>Periode:</strong> ${esc(row.period || "-")}</p>
+          <p><strong>Status:</strong>
+            <span class="status-pill">
+              ${row.is_active ? "Aktif" : "Disembunyikan"}
+            </span>
+          </p>
+          <p><strong>Urutan:</strong> ${esc(row.sort_order)}</p>
+          <div class="actions">
+            <button class="retry-button" data-action="edit"
+              data-id="${esc(row.id)}">Edit</button>
+            <button class="retry-button" data-action="delete"
+              data-id="${esc(row.id)}">Hapus</button>
+          </div>
+        </div>
+      `).join("")
+      : "<p>Belum ada profil pimpinan.</p>";
+  }
+
+  // ==============================
   // MENU DAN NAVIGASI
   // ==============================
 
@@ -760,8 +964,8 @@
       })),
       { key: "spmb_requirements", label: "Persyaratan SPMB" },
       { key: "spmb_applications", label: "Pendaftar SPMB" }
+{ key: "leadership_profiles", label: "Profil Pimpinan" }
     ];
-
     $("tabs").innerHTML = menu.map(item => `
       <button class="retry-button" data-tab="${item.key}"
         ${item.key === name ? 'style="background:#8a6f2f"' : ""}>
@@ -780,7 +984,11 @@
       loadApplications();
       return;
     }
-
+    if (name === "leadership_profiles") {
+      drawLeadershipForm();
+      loadLeadership();
+      return;
+    }
     drawForm();
     load();
   }
@@ -941,8 +1149,12 @@
     const { action, path, filename } = button.dataset;
 
     if (action === "cancel") {
-      drawForm();
-    }
+  if (current === "leadership_profiles") {
+    drawLeadershipForm();
+  } else {
+    drawForm();
+  }
+}
 
     if (action === "back-applicants") {
       $("editor").hidden = true;
@@ -979,7 +1191,10 @@
         await saveApplication(event.target);
         return;
       }
-
+if (current === "leadership_profiles") {
+  await saveLeadership(event.target);
+  return;
+}
       if (!TABLES[current]) return;
 
       const values = Object.fromEntries(new FormData(event.target));
