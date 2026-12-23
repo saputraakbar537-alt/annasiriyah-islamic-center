@@ -1248,7 +1248,39 @@ async function loadOrganizationDiagram() {
   // ==============================
   // MANAJEMEN PROGRAM
   // ==============================
+async function saveProgram(event) {
+  event.preventDefault();
 
+  const form = event.target;
+  const formData = new FormData(form);
+
+  const payload = {
+    title: formData.get("title").trim(),
+    slug: formData.get("slug").trim().toLowerCase(),
+    summary: formData.get("summary"),
+    description: formData.get("description"),
+    program_type: formData.get("program_type"),
+    sort_order: Number(formData.get("sort_order") || 0),
+    is_published: formData.get("is_published") === "on",
+    updated_at: new Date().toISOString()
+  };
+
+  const programId = form.dataset.id;
+
+  const query = programId
+    ? supabase.from("programs").update(payload).eq("id", programId)
+    : supabase.from("programs").insert(payload);
+
+  const { error } = await query;
+
+  if (error) {
+    return say("Gagal menyimpan program: " + error.message, true);
+  }
+
+  $("editor").hidden = true;
+  say("Program berhasil disimpan.");
+  await loadPrograms();
+}
   async function loadPrograms() {
     $("editor").hidden = true;
     $("list").innerHTML = "Memuat data program...";
