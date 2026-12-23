@@ -1190,7 +1190,61 @@ async function loadOrganizationDiagram() {
     activeNode = null;
   };
 }
-  
+  function drawProgramForm(program = null) {
+  $("editor").hidden = false;
+
+  $("editor").innerHTML = `
+    <div class="box">
+      <h2 style="color:#123c32">
+        ${program ? "Edit Program" : "Tambah Program Baru"}
+      </h2>
+
+      <form id="program-form">
+        <label>Nama Program</label>
+        <input name="title" required
+          value="${esc(program?.title || "")}"
+          placeholder="Contoh: Program Tahfidz Al-Qur'an">
+
+        <label>Slug Program</label>
+        <input name="slug" required
+          value="${esc(program?.slug || "")}"
+          placeholder="program-tahfidz">
+
+        <label>Ringkasan</label>
+        <textarea name="summary"
+          placeholder="Ringkasan singkat program">${esc(program?.summary || "")}</textarea>
+
+        <label>Deskripsi Lengkap</label>
+        <textarea name="description"
+          rows="5"
+          placeholder="Jelaskan program secara lengkap">${esc(program?.description || "")}</textarea>
+
+        <label>Jenis Program</label>
+        <select name="program_type">
+          <option value="UNGGULAN" ${program?.program_type === "UNGGULAN" ? "selected" : ""}>Program Unggulan</option>
+          <option value="RUTIN" ${program?.program_type === "RUTIN" ? "selected" : ""}>Program Rutin</option>
+          <option value="KEGIATAN" ${program?.program_type === "KEGIATAN" ? "selected" : ""}>Kegiatan</option>
+        </select>
+
+        <label>Urutan Tampilan</label>
+        <input type="number" name="sort_order"
+          value="${program?.sort_order ?? 0}">
+
+        <label>
+          <input type="checkbox" name="is_published"
+            ${program?.is_published ? "checked" : ""}>
+          Terbitkan program
+        </label>
+
+        <div class="actions">
+          <button class="retry-button" type="submit">Simpan Program</button>
+          <button class="retry-button" type="button"
+            id="program-cancel">Batal</button>
+        </div>
+      </form>
+    </div>
+  `;
+}
   // ==============================
   // MANAJEMEN PROGRAM
   // ==============================
