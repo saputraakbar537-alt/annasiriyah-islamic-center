@@ -1079,8 +1079,13 @@ async function loadOrganizationDiagram() {
 
   canvas.innerHTML = nodes?.length
     ? nodes.map((node, index) => `
-      <div style="
+      <div
+        data-org-node="${esc(node.id)}"
+        style="
         position:absolute;
+        cursor:grab;
+        touch-action:none;
+        user-select:none;
         left:${Number(node.position_x) || (40 + (index % 3) * 260)}px;
         top:${Number(node.position_y) || (40 + Math.floor(index / 3) * 180)}px;
         width:${Number(node.box_width) || 220}px;
