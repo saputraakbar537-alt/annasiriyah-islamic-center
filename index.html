@@ -285,16 +285,40 @@
         "Belum ada data direktori terbit.");
       renderList("leadership-list", app.loadLeadership,
   p => `
-  <article class="data-card leadership-card">
-    ${p.image_url ? `
-      <img src="${esc(p.image_url)}"
-        alt="${esc(p.full_name)}"
-        style="width:100%;height:220px;object-fit:contain;object-position:center;background:#eaf2ed;padding:8px;">
-    ` : ""}
-    <h3>${esc(p.full_name)}</h3>
-    <p>${esc(p.position)}</p>
-  </article>
-`,
+    <article style="
+      width:100%;
+      max-width:260px;
+      margin:0 auto;
+      overflow:hidden;
+      background:#ffffff;
+      border:1px solid #d6bd7b;
+      border-radius:14px;
+      box-shadow:0 5px 18px rgba(18,60,50,.08);
+      text-align:center;
+    ">
+      ${p.image_url ? `
+        <img src="${esc(p.image_url)}"
+          alt="${esc(p.full_name)}"
+          style="
+            width:100%;
+            height:250px;
+            object-fit:contain;
+            object-position:center;
+            display:block;
+            background:#eaf2ed;
+            padding:5px;
+          ">
+      ` : ""}
+      <div style="padding:12px 10px 16px;">
+        <h3 style="color:#123c32;font-size:17px;margin:0 0 5px;">
+          ${esc(p.full_name)}
+        </h3>
+        <p style="color:#9b7b36;font-size:14px;font-weight:600;margin:0;">
+          ${esc(p.position)}
+        </p>
+      </div>
+    </article>
+  `,
   "Belum ada data pimpinan yang ditampilkan.");
       renderList("announcements-list", app.loadAnnouncements,
         a => `<article class="data-card"><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></article>`,
