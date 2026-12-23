@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin | Annasiriyah Islamic Center</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    [hidden] { display: none !important; }
+    main { padding: 30px 0 60px; }
+    .box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    .box label { display: grid; gap: 5px; font-weight: 700; font-size: 13px; margin-bottom: 12px; }
+    .box label.check { display: flex; align-items: center; gap: 8px; }
+    .box input:not([type=checkbox]), .box textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; }
+    .tabs, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .actions { margin: 12px 0 0; }
+    .data-card { margin-bottom: 12px; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-container">
+      <strong>Admin Annasiriyah</strong>
+      <div>
+        <a href="index.html">Lihat website</a>
+        <button id="logout" class="retry-button" hidden>Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <p id="status" role="status"></p>
+
+    <form id="login" class="box">
+      <h2>Masuk Administrator</h2>
+      <label>Email <input type="email" name="email" autocomplete="username" required></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="retry-button">Masuk</button>
+    </form>
+
+    <div id="panel" hidden>
+      <div class="tabs" id="tabs"></div>
+      <form id="editor" class="box"></form>
+      <div id="list"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
+
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    // [nama kolom, label, jenis isian]
+    const TABLES = {
+      profiles_units: { label: "Profil Unit", order: "name",
+        fields: [["name", "Nama Unit", "text"], ["description", "Deskripsi", "textarea"]] },
+      staff_directory: { label: "Guru & Pembina", order: "display_order",
+        fields: [["full_name", "Nama Lengkap", "text"], ["role_title", "Jabatan", "text"], ["display_order", "Urutan Tampil", "number"]] },
+      announcements: { label: "Pengumuman", order: "created_at",
+        fields: [["title", "Judul", "text"], ["summary", "Ringkasan", "textarea"]] },
+      information_requests: { label: "Permohonan", order: "created_at", readOnly: true,
+        fields: [["requester_name", "Nama"], ["contact_info", "Kontak"], ["unit_target", "Unit"], ["subject", "Subjek"], ["message", "Pesan"], ["created_at", "Waktu"]] }
+    };
+
+    let current = "profiles_units", rows = [], editingId = null;
+    const say = (text, bad = false) => {
+      $("status").textContent = text;
+      $("status").className = bad ? "error-message" : "success-message";
+    };
+
+    function drawForm(row = null) {
+      const t = TABLES[current];
+      editingId = row ? String(row.id) : null;
+      $("editor").hidden = !!t.readOnly;
+      if (t.readOnly) return;
+      $("editor").innerHTML =
+        `<h3>${row ? "Edit" : "Tambah"} ${esc(t.label)}</h3>` +
+        t.fields.map(([key, label, type]) => `<label>${label}` +
+          (type === "textarea"
+            ? `<textarea name="${key}" rows="4" required>${esc(row?.[key])}</textarea>`
+            : `<input type="${type}" name="${key}" value="${esc(row?.[key] ?? (type === "number" ? 0 : ""))}" required>`) +
+          `</label>`).join("") +
+        `<label class="check"><input type="checkbox" name="is_published" ${row?.is_published ? "checked" : ""}> Terbitkan di website</label>
+         <button class="retry-button">Simpan</button>
+         <button type="button" class="retry-button" data-action="cancel">Batal</button>`;
+    }
+
+    async function load() {
+      const t = TABLES[current];
+      const name = current;
+      $("list").textContent = "Memuat...";
+      const { data, error } = await supabase.from(name).select("*")
+        .order(t.order, { ascending: t.order !== "created_at" });
+      if (name !== current) return;
+      if (error) { $("list").textContent = ""; return say("Gagal memuat: " + error.message, true); }
+      rows = data;
+      $("list").innerHTML = rows.length ? rows.map(r => `<div class="data-card">` +
+        t.fields.map(([key, label]) => `<p><strong>${label}:</strong> ${esc(r[key])}</p>`).join("") +
+        (t.readOnly ? "" : `<p><strong>Status:</strong> ${r.is_published ? "Terbit" : "Draf"}</p>`) +
+        `<div class="actions">` +
+        (t.readOnly ? "" : `<button class="retry-button" data-action="edit" data-id="${esc(r.id)}">Edit</button>`) +
+        `<button class="retry-button" data-action="delete" data-id="${esc(r.id)}">Hapus</button></div></div>`).join("")
+        : "<p>Belum ada data.</p>";
+    }
+
+    function openTab(name) {
+      current = name;
+      $("status").textContent = "";
+      $("tabs").innerHTML = Object.entries(TABLES).map(([key, t]) =>
+        `<button class="retry-button" data-tab="${key}" ${key === name ? 'style="background:#8a6f2f"' : ""}>${t.label}</button>`).join("");
+      drawForm();
+      load();
+    }
+
+    async function refreshSession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      let admin = false;
+      if (session) {
+        const { data, error } = await supabase.rpc("is_admin");
+        admin = data === true;
+        if (error) say("Gagal memeriksa akses: " + error.message, true);
+        else if (!admin) say("Akun ini bukan administrator.", true);
+        if (!admin) await supabase.auth.signOut();
+      }
+      $("login").hidden = admin;
+      $("panel").hidden = !admin;
+      $("logout").hidden = !admin;
+      if (admin) openTab(current);
+    }
+
+    $("login").addEventListener("submit", async e => {
+      e.preventDefault();
+      say("Memeriksa...");
+      const { error } = await supabase.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
+      if (error) return say("Gagal masuk: " + error.message, true);
+      e.target.reset();
+      say("");
+      refreshSession();
+    });
+
+    $("logout").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      location.reload();
+    });
+
+    $("tabs").addEventListener("click", e => {
+      if (e.target.dataset.tab) openTab(e.target.dataset.tab);
+    });
+
+    $("editor").addEventListener("click", e => {
+      if (e.target.dataset.action === "cancel") drawForm();
+    });
+
+    $("editor").addEventListener("submit", async e => {
+      e.preventDefault();
+      const values = Object.fromEntries(new FormData(e.target));
+      values.is_published = "is_published" in values;
+      if ("display_order" in values) values.display_order = Number(values.display_order);
+      const table = supabase.from(current);
+      const query = editingId ? table.update(values).eq("id", editingId) : table.insert(values);
+      const { data, error } = await query.select();
+      if (error || !data.length) return say("Gagal menyimpan: " + (error?.message ?? "tidak ada izin"), true);
+      say("Data tersimpan.");
+      drawForm();
+      load();
+    });
+
+    $("list").addEventListener("click", async e => {
+      const { action, id } = e.target.dataset;
+      if (action === "edit") {
+        drawForm(rows.find(r => String(r.id) === id));
+        $("editor").scrollIntoView();
+      }
+      if (action === "delete" && confirm("Hapus data ini? Tidak bisa dibatalkan.")) {
+        const { data, error } = await supabase.from(current).delete().eq("id", id).select();
+        if (error || !data.length) return say("Gagal menghapus: " + (error?.message ?? "tidak ada izin"), true);
+        say("Data dihapus.");
+        drawForm();
+        load();
+      }
+    });
+
+    refreshSession();
+  </script>
+</body>
+</html>
