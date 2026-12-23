@@ -952,7 +952,152 @@
   // EDITOR STRUKTUR ORGANISASI AIC
   // ==============================
 
-  function drawOrganizationEditor() {
+  
+function drawOrganizationEditor() {
+  $("editor").hidden = true;
+
+  $("list").innerHTML = `
+    <div class="box">
+      <h2 style="color:#123c32">Editor Struktur Organisasi</h2>
+      <p class="muted">
+        Kelola struktur utama AIC dan struktur setiap unit.
+      </p>
+
+      <label>Pilih Diagram Organisasi
+        <select id="organization-diagram">
+          <option value="AIC">Struktur Utama AIC</option>
+          <option value="SMP">Struktur SMP ANNASIRIYAH</option>
+          <option value="PKBM">Struktur PKBM ANNASIRIYAH</option>
+          <option value="PESANTREN">Struktur Pondok Pesantren ANNASIRIYAH</option>
+        </select>
+      </label>
+
+      <button type="button" class="retry-button"
+        id="organization-add">
+        + Tambah Kotak Jabatan
+      </button>
+    </div>
+
+    <div class="box">
+      <h3>Area Diagram</h3>
+      <p class="muted" id="organization-info">
+        Memuat diagram...
+      </p>
+
+      <div id="organization-canvas"
+        style="
+          min-height:450px;
+          display:flex;
+          flex-wrap:wrap;
+          align-content:flex-start;
+          justify-content:center;
+          gap:20px;
+          padding:25px;
+          border:2px dashed #d6bd7b;
+          border-radius:12px;
+          background:#f8f9f6;
+        ">
+      </div>
+    </div>
+  `;
+
+  $("organization-diagram").addEventListener("change", () => {
+    loadOrganizationDiagram();
+  });
+
+  $("organization-add").addEventListener("click", async () => {
+    const title = prompt("Masukkan jabatan:");
+    if (!title || !title.trim()) return;
+
+    const diagramCode = $("organization-diagram").value;
+
+    const { data: diagram, error: diagramError } = await supabase
+      .from("leadership_diagrams")
+      .select("id")
+      .eq("diagram_code", diagramCode)
+      .single();
+
+    if (diagramError || !diagram) {
+      return say("Diagram tidak ditemukan.", true);
+    }
+
+    const { error } = await supabase
+      .from("leadership_nodes")
+      .insert({
+        diagram_id: diagram.id,
+        position: title.trim(),
+        position_x: 0,
+        position_y: 0
+      });
+
+    if (error) {
+      return say("Gagal menambahkan jabatan: " + error.message, true);
+    }
+
+    say("Kotak jabatan berhasil ditambahkan.");
+    await loadOrganizationDiagram();
+  });
+
+  loadOrganizationDiagram();
+}
+
+async function loadOrganizationDiagram() {
+  const code = $("organization-diagram")?.value;
+  const canvas = $("organization-canvas");
+  const info = $("organization-info");
+
+  if (!code || !canvas) return;
+
+  canvas.innerHTML = "<p>Memuat data diagram...</p>";
+
+  const { data: diagram, error: diagramError } = await supabase
+    .from("leadership_diagrams")
+    .select("id, title")
+    .eq("diagram_code", code)
+    .single();
+
+  if (diagramError || !diagram) {
+    canvas.innerHTML = "<p>Diagram gagal dimuat.</p>";
+    return say("Gagal memuat diagram: " +
+      (diagramError?.message || "Data tidak ditemukan"), true);
+  }
+
+  const { data: nodes, error } = await supabase
+    .from("leadership_nodes")
+    .select("*")
+    .eq("diagram_id", diagram.id)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    canvas.innerHTML = "<p>Data jabatan gagal dimuat.</p>";
+    return say("Gagal memuat jabatan: " + error.message, true);
+  }
+
+  info.textContent = diagram.title + " · " +
+    (nodes?.length || 0) + " kotak jabatan";
+
+  canvas.innerHTML = nodes?.length
+    ? nodes.map(node => `
+      <div style="
+        width:220px;
+        min-height:110px;
+        padding:18px;
+        text-align:center;
+        background:${esc(node.box_color || "#ffffff")};
+        color:${esc(node.text_color || "#123c32")};
+        border:2px solid ${esc(node.border_color || "#d6bd7b")};
+        border-radius:12px;
+        box-shadow:0 4px 12px rgba(0,0,0,.08);
+      ">
+        <strong>${esc(node.position)}</strong>
+        <p style="margin:8px 0 0">
+          ${esc(node.full_name || "Nama belum diisi")}
+        </p>
+      </div>
+    `).join("")
+    : "<p>Belum ada kotak jabatan. Klik Tambah Kotak Jabatan.</p>";
+}
+
     $("editor").hidden = true;
 
     $("list").innerHTML = `
