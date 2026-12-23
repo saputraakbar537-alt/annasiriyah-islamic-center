@@ -1681,6 +1681,18 @@ if (current === "leadership_profiles") {
     if (!button || busy) return;
 
     const { action, id } = button.dataset;
+    // EDIT PROGRAM
+if (action === "program-edit") {
+  const program = rows.find(item => String(item.id) === id);
+
+  if (!program) {
+    return say("Data program tidak ditemukan.", true);
+  }
+
+  drawProgramForm(program);
+  $("editor").scrollIntoView({ behavior: "smooth" });
+  return;
+}
     // EDIT KOTAK JABATAN ORGANISASI
     if (action === "organization-edit") {
       const { data: node, error: readError } = await supabase
