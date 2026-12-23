@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Pimpinan | Annasiriyah Islamic Center</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .leadership-page {
+      min-height: 80vh;
+      padding: 65px 0;
+      background: #f8f9f6;
+    }
+    .leadership-heading {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .leadership-heading h1 {
+      color: #123c32;
+    }
+    .leadership-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+    }
+    .leader-card {
+      overflow: hidden;
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #d6bd7b;
+      box-shadow: 0 5px 20px rgba(18,60,50,.08);
+    }
+    .leader-card img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      background: #eaf2ed;
+    }
+    .leader-info {
+      padding: 22px;
+      text-align: center;
+    }
+    .leader-info h2 {
+      color: #123c32;
+      font-size: 20px;
+      margin: 5px 0;
+    }
+    .leader-position {
+      color: #9b7b36;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    .leader-info p {
+      line-height: 1.7;
+      color: #52635b;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 30px;
+      color: #123c32;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="leadership-page">
+    <div class="container">
+      <div class="leadership-heading">
+        <span class="section-label">YAYASAN PENDIDIKAN ISLAM</span>
+        <h1>Profil Pimpinan</h1>
+        <p>ANNASIRIYAH ISLAMIC CENTER</p>
+      </div>
+
+      <div id="leadership-list" class="leadership-list">
+        <p>Memuat data pimpinan...</p>
+      </div>
+
+      <div style="text-align:center">
+        <a href="index.html" class="back-link">← Kembali ke Beranda</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { loadLeadership } from "./js/app.js";
+
+    const container = document.getElementById("leadership-list");
+
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+
+    try {
+      const leaders = await loadLeadership();
+
+      if (!leaders.length) {
+        container.innerHTML = "<p>Belum ada profil pimpinan yang diterbitkan.</p>";
+      } else {
+        container.innerHTML = leaders.map(person => `
+          <article class="leader-card">
+            ${person.image_url
+              ? `<img src="${esc(person.image_url)}" alt="${esc(person.full_name)}">`
+              : ""}
+            <div class="leader-info">
+              <div class="leader-position">${esc(person.position)}</div>
+              <h2>${esc(person.full_name)}</h2>
+              ${person.period ? `<p><strong>Periode:</strong> ${esc(person.period)}</p>` : ""}
+              ${person.education ? `<p><strong>Pendidikan:</strong> ${esc(person.education)}</p>` : ""}
+              ${person.biography ? `<p>${esc(person.biography)}</p>` : ""}
+            </div>
+          </article>
+        `).join("");
+      }
+    } catch (error) {
+      console.error(error);
+      container.innerHTML = "<p>Data pimpinan gagal dimuat. Silakan coba kembali.</p>";
+    }
+  </script>
+
+</body>
+</html>
