@@ -166,7 +166,7 @@
         ["message", "Pesan"],
         ["created_at", "Waktu"]
       ]
-    }
+  
      },
     leadership_profiles: {
       label: "Profil Pimpinan",
@@ -962,9 +962,9 @@
       ...Object.entries(TABLES).map(([key, table]) => ({
         key, label: table.label
       })),
-      { key: "spmb_requirements", label: "Persyaratan SPMB" },
-      { key: "spmb_applications", label: "Pendaftar SPMB" }
-{ key: "leadership_profiles", label: "Profil Pimpinan" }
+            { key: "spmb_requirements", label: "Persyaratan SPMB" },
+      { key: "spmb_applications", label: "Pendaftar SPMB" },
+      { key: "leadership_profiles", label: "Profil Pimpinan" }
     ];
     $("tabs").innerHTML = menu.map(item => `
       <button class="retry-button" data-tab="${item.key}"
