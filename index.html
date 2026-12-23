@@ -14,27 +14,31 @@
 <body>
   <header class="site-header">
     <div class="container nav-container">
-      <a class="brand" href="#">
+      <a class="brand" href="index.html">
         <span class="brand-logo"><span class="logo-fallback">A</span><img src="LOGO%20AIC.jpeg" alt="Logo Annasiriyah"></span>
         <span class="brand-text">
           <strong>ANNASIRIYAH</strong>
           <span>ISLAMIC CENTER</span>
         </span>
       </a>
-      <nav class="main-nav" id="mainNav">
-        <a href="#about">Beranda</a>
-        <a href="#units">Profil Unit</a>
-        <a href="#staff">Direktori</a>
-        <a href="#announcements">Pengumuman</a>
-        <a href="#spmb">SPMB</a>
-        <a href="#request">Layanan Informasi</a>
-      </nav>
-      <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mainNav">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-      <a class="admin-link" href="admin.html">Admin</a>
+
+      <div class="nav-actions">
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mainNav">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="admin-link" href="admin.html">Admin</a>
+
+        <nav class="main-nav" id="mainNav">
+          <a href="#about">Beranda</a>
+          <a href="#units">Profil Unit</a>
+          <a href="#staff">Direktori</a>
+          <a href="#announcements">Pengumuman</a>
+          <a href="spmb.html">Pendaftaran SPMB</a>
+          <a href="#request">Layanan Informasi</a>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -47,7 +51,7 @@
           <div class="hero-gold-line" aria-hidden="true"></div>
         </div>
         <div class="hero-actions">
-          <a class="btn-primary" href="#spmb">Daftar SPMB 2026/2027</a>
+          <a class="btn-primary" href="spmb.html">Daftar SPMB 2026/2027</a>
           <a class="btn-outline" href="#units">Lihat Profil Unit</a>
         </div>
       </div>
@@ -62,7 +66,37 @@
         </div>
         <div class="about-highlight">
           <h3>Lingkup Lembaga</h3>
-          <p>Yayasan, unit pendidikan, dan Pondok Pesantren.</p>
+          <p>Yayasan, Pesantren, SMP, dan PKBM.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section units-section" aria-label="Ringkasan Jenjang">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-label">UNIT PENDIDIKAN</span>
+          <h2>Pesantren, SMP &amp; PKBM</h2>
+          <p>Informasi dan berita utama tampil di beranda; pendaftaran lengkap dibuka di halaman terpisah.</p>
+        </div>
+        <div class="data-grid">
+          <article class="data-card">
+            <div class="card-icon">🕌</div>
+            <h3>Pondok Pesantren</h3>
+            <p>Pembinaan adab, tahfidz, kajian kitab, dan kehidupan berasrama.</p>
+            <a class="text-link" href="spmb.html">Info &amp; Daftar SPMB →</a>
+          </article>
+          <article class="data-card">
+            <div class="card-icon">🏫</div>
+            <h3>SMP</h3>
+            <p>Penguatan akademik, karakter, dan pembiasaan bahasa.</p>
+            <a class="text-link" href="spmb.html">Info &amp; Daftar SPMB →</a>
+          </article>
+          <article class="data-card">
+            <div class="card-icon">📘</div>
+            <h3>PKBM</h3>
+            <p>Layanan pendidikan kesetaraan yang adaptif dan terstruktur.</p>
+            <a class="text-link" href="spmb.html">Info &amp; Daftar SPMB →</a>
+          </article>
         </div>
       </div>
     </section>
@@ -91,128 +125,6 @@
         <div id="announcements-list" class="data-grid">
           <div class="loading-state">Memuat data...</div>
         </div>
-      </div>
-    </section>
-
-    <!-- SPMB 2026/2027 -->
-    <section id="spmb" class="section spmb-section">
-      <div class="container">
-        <div class="spmb-banner">
-          <span class="badge">SPMB Tahun Ajaran 2026/2027</span>
-          <h2>Penerimaan Murid Baru Annasiriyah Islamic Center</h2>
-          <p>
-            Bergabunglah bersama lingkungan belajar yang menumbuhkan adab, prestasi akademik, dan kemandirian.
-            <strong>Kuota terbatas</strong> per rombongan belajar.
-          </p>
-          <div class="spmb-units-note">
-            <strong>Unit Dibuka:</strong> Pesantren · SMP · PKBM (bisa pilih satu unit atau kombinasi sesuai ketentuan panitia)
-          </div>
-          <div class="spmb-waves">
-            <div><strong>Gelombang 1:</strong> [Tanggal Mulai] – [Tanggal Selesai]</div>
-            <div><strong>Gelombang 2:</strong> [Tanggal Mulai] – [Tanggal Selesai]</div>
-          </div>
-        </div>
-
-        <div class="spmb-grid">
-          <div class="card">
-            <h3>Jalur Pendaftaran</h3>
-            <ul>
-              <li><strong>Jalur Reguler:</strong> Terbuka untuk seluruh calon murid sesuai jenjang/unit yang tersedia.</li>
-              <li><strong>Jalur Prestasi (Akademik / Non-Akademik):</strong> Untuk calon murid dengan capaian lomba, nilai rapor, atau keahlian khusus.</li>
-              <li><strong>Jalur Tahfidz / Beasiswa:</strong> Untuk calon murid dengan hafalan Al-Qur'an atau rekomendasi khusus sesuai ketentuan panitia.</li>
-            </ul>
-          </div>
-
-          <div class="card">
-            <h3>Syarat &amp; Berkas Pendaftaran</h3>
-            <ul>
-              <li>Kartu Keluarga (KK)</li>
-              <li>Akta Kelahiran</li>
-              <li>Ijazah / Surat Keterangan Lulus (SKL) atau rapor terakhir</li>
-              <li>Pas Foto terbaru (latar merah/biru sesuai ketentuan)</li>
-              <li>Sertifikat prestasi / surat keterangan hafalan (jika daftar jalur khusus)</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="spmb-steps">
-          <h3>Alur Seleksi (4 Langkah)</h3>
-          <ol>
-            <li><strong>Pengisian Formulir Online:</strong> Lengkapi data calon murid, asal sekolah, orang tua/wali, dan unggah berkas.</li>
-            <li><strong>Verifikasi Berkas:</strong> Panitia memeriksa kelengkapan serta kesesuaian dokumen.</li>
-            <li><strong>Tes Seleksi / Wawancara:</strong> Observasi dasar akademik/baca tulis Al-Qur'an dan wawancara wali murid.</li>
-            <li><strong>Daftar Ulang:</strong> Konfirmasi penerimaan dan penyelesaian administrasi sesuai jadwal.</li>
-          </ol>
-        </div>
-
-        <form class="spmb-form card" id="spmbForm">
-          <h3>Formulir Pendaftaran Online SPMB 2026/2027</h3>
-
-          <fieldset>
-            <legend>1. Data Diri Calon Siswa</legend>
-            <label>Nama Lengkap <input type="text" name="nama_siswa" required></label>
-            <label>NISN / NIK <input type="text" name="nik_nisn" required></label>
-            <label>Tempat, Tanggal Lahir <input type="text" name="ttl" required></label>
-            <label>Jenis Kelamin
-              <select name="jk" required>
-                <option value="">Pilih</option>
-                <option value="L">Laki-laki</option>
-                <option value="P">Perempuan</option>
-              </select>
-            </label>
-            <label>Alamat Lengkap <textarea name="alamat" rows="2" required></textarea></label>
-          </fieldset>
-
-          <fieldset>
-            <legend>2. Data Asal Sekolah</legend>
-            <label>Nama Sekolah Asal <input type="text" name="asal_sekolah" required></label>
-            <label>Tahun Lulus <input type="number" name="tahun_lulus" placeholder="2026"></label>
-          </fieldset>
-
-          <fieldset>
-            <legend>3. Data Orang Tua / Wali</legend>
-            <label>Nama Ayah / Wali <input type="text" name="nama_wali" required></label>
-            <label>Pekerjaan <input type="text" name="pekerjaan_wali"></label>
-            <label>No. WhatsApp Aktif <input type="tel" name="wa_wali" required></label>
-          </fieldset>
-
-          <fieldset>
-            <legend>4. Pilihan Unit / Program &amp; Jalur</legend>
-            <label>Unit / Program Tujuan
-              <select name="program" required>
-                <option value="">Pilih Unit / Program</option>
-                <option value="pesantren">Pesantren (Mondok / Tahfidz &amp; Kitab)</option>
-                <option value="smp">SMP</option>
-                <option value="pkbm">PKBM (Program Kesetaraan)</option>
-                <option value="pesantren_smp">Kombinasi Pesantren + SMP</option>
-                <option value="pesantren_pkbm">Kombinasi Pesantren + PKBM</option>
-              </select>
-            </label>
-            <label>Jalur Masuk
-              <select name="jalur" required>
-                <option value="reguler">Jalur Reguler</option>
-                <option value="prestasi">Jalur Prestasi Akademik / Non-Akademik</option>
-                <option value="tahfidz">Jalur Tahfidz / Beasiswa</option>
-              </select>
-            </label>
-          </fieldset>
-
-          <fieldset>
-            <legend>5. Upload Berkas</legend>
-            <label>Scan / Foto KK <input type="file" name="berkas_kk" accept=".pdf,.jpg,.jpeg,.png" required></label>
-            <label>Scan / Foto Akta Kelahiran <input type="file" name="berkas_akta" accept=".pdf,.jpg,.jpeg,.png" required></label>
-            <label>Ijazah / SKL / Rapor <input type="file" name="berkas_ijazah" accept=".pdf,.jpg,.jpeg,.png"></label>
-            <label>Pas Foto <input type="file" name="berkas_foto" accept=".jpg,.jpeg,.png" required></label>
-          </fieldset>
-
-          <div class="spmb-actions">
-            <button type="submit" class="btn-primary">Kirim Pendaftaran</button>
-            <a class="btn-wa" href="https://wa.me/6285723461306?text=Assalamu%27alaikum%2C%20saya%20ingin%20konsultasi%20SPMB%202026%2F2027%20(Pesantren%2C%20SMP%2C%20PKBM)%20Annasiriyah%20Islamic%20Center." target="_blank" rel="noopener noreferrer">
-              Konsultasi WhatsApp Panitia SPMB
-            </a>
-          </div>
-          <p id="spmb-status" role="status"></p>
-        </form>
       </div>
     </section>
 
@@ -273,13 +185,14 @@
     <span>Hubungi Kami</span>
   </a>
 
-  <!-- MENU GARIS TIGA (MOBILE) -->
+  <!-- MENU GARIS TIGA -->
   <script>
     const navToggle = document.getElementById("navToggle");
     const mainNav = document.getElementById("mainNav");
 
     if (navToggle && mainNav) {
-      navToggle.addEventListener("click", () => {
+      navToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
         const isOpen = mainNav.classList.toggle("is-open");
         navToggle.setAttribute("aria-expanded", String(isOpen));
       });
@@ -289,6 +202,13 @@
           mainNav.classList.remove("is-open");
           navToggle.setAttribute("aria-expanded", "false");
         });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!mainNav.contains(e.target) && !navToggle.contains(e.target)) {
+          mainNav.classList.remove("is-open");
+          navToggle.setAttribute("aria-expanded", "false");
+        }
       });
     }
   </script>
