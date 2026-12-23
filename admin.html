@@ -1089,10 +1089,27 @@ async function loadOrganizationDiagram() {
         border-radius:12px;
         box-shadow:0 4px 12px rgba(0,0,0,.08);
       ">
-        <strong>${esc(node.position)}</strong>
-        <p style="margin:8px 0 0">
+                <strong>${esc(node.position)}</strong>
+
+        <p style="margin:8px 0 12px">
           ${esc(node.full_name || "Nama belum diisi")}
         </p>
+
+        <div style="display:flex;gap:6px;justify-content:center">
+          <button type="button"
+            class="retry-button"
+            data-action="organization-edit"
+            data-id="${esc(node.id)}">
+            Edit
+          </button>
+
+          <button type="button"
+            class="retry-button"
+            data-action="organization-delete"
+            data-id="${esc(node.id)}">
+            Hapus
+          </button>
+        </div>
       </div>
     `).join("")
     : "<p>Belum ada kotak jabatan. Klik Tambah Kotak Jabatan.</p>";
