@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,181 +10,1083 @@
   <style>
     [hidden] { display: none !important; }
     main { padding: 30px 0 60px; }
-    .box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
-    .box label { display: grid; gap: 5px; font-weight: 700; font-size: 13px; margin-bottom: 12px; }
-    .box label.check { display: flex; align-items: center; gap: 8px; }
-    .box input:not([type=checkbox]), .box textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; }
-    .tabs, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .box label {
+      display: grid;
+      gap: 5px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .box label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .box input:not([type=checkbox]),
+    .box textarea,
+    .box select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font: inherit;
+    }
+    .tabs, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
     .actions { margin: 12px 0 0; }
-    .data-card { margin-bottom: 12px; white-space: pre-line; }
+    .data-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+    .data-card p { margin: 7px 0; }
+    .admin-section-title { margin: 25px 0 12px; }
+    .muted { color: #66736d; font-size: 13px; }
+    .status-pill {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #eaf2ed;
+      color: #14532d;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .danger-text { color: #a12626; }
+    .document-row {
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    button:disabled { opacity: .55; cursor: not-allowed; }
   </style>
 </head>
+
 <body>
-  <header class="site-header">
-    <div class="container nav-container">
-      <strong>Admin Annasiriyah</strong>
-      <div>
-        <a href="index.html">Lihat website</a>
-        <button id="logout" class="retry-button" hidden>Keluar</button>
+<header class="site-header">
+  <div class="container nav-container">
+    <strong>Admin Annasiriyah</strong>
+    <div>
+      <a href="index.html">Lihat website</a>
+      <button id="logout" class="retry-button" hidden>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <p id="status" role="status"></p>
+
+  <form id="login" class="box">
+    <h2>Masuk Administrator</h2>
+    <label>Email
+      <input type="email" name="email" autocomplete="username" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="retry-button">Masuk</button>
+  </form>
+
+  <div id="panel" hidden>
+    <div class="tabs" id="tabs"></div>
+    <form id="editor" class="box"></form>
+    <div id="list"></div>
+  </div>
+</main>
+
+<script type="module">
+  import { supabase } from "./js/supabase.js";
+
+  const $ = id => document.getElementById(id);
+
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+
+  const UNITS = {
+    SMP: "SMP ANNASIRIYAH",
+    PKBM: "PKBM ANNASIRIYAH",
+    PESANTREN: "Pondok Pesantren ANNASIRIYAH"
+  };
+
+  const TABLES = {
+    profiles_units: {
+      label: "Profil Unit",
+      order: "name",
+      fields: [
+        ["name", "Nama Unit", "text"],
+        ["description", "Deskripsi", "textarea"]
+      ]
+    },
+    staff_directory: {
+      label: "Guru & Pembina",
+      order: "display_order",
+      fields: [
+        ["full_name", "Nama Lengkap", "text"],
+        ["role_title", "Jabatan", "text"],
+        ["display_order", "Urutan Tampil", "number"]
+      ]
+    },
+    announcements: {
+      label: "Pengumuman",
+      order: "created_at",
+      fields: [
+        ["title", "Judul", "text"],
+        ["summary", "Ringkasan", "textarea"]
+      ]
+    },
+    information_requests: {
+      label: "Permohonan",
+      order: "created_at",
+      readOnly: true,
+      fields: [
+        ["requester_name", "Nama"],
+        ["contact_info", "Kontak"],
+        ["unit_target", "Unit"],
+        ["subject", "Subjek"],
+        ["message", "Pesan"],
+        ["created_at", "Waktu"]
+      ]
+    }
+  };
+
+  let current = "profiles_units";
+  let rows = [];
+  let editingId = null;
+  let selectedApplication = null;
+  let busy = false;
+
+  const say = (message, bad = false) => {
+    $("status").textContent = message;
+    $("status").className = bad ? "error-message" : "success-message";
+  };
+
+  function setBusy(value) {
+    busy = value;
+    document.querySelectorAll("button").forEach(button => {
+      button.disabled = value;
+    });
+  }
+
+  // ==============================
+  // MENU LAMA
+  // ==============================
+
+  function drawForm(row = null) {
+    const table = TABLES[current];
+    editingId = row ? String(row.id) : null;
+
+    $("editor").hidden = !!table.readOnly;
+    if (table.readOnly) return;
+
+    $("editor").innerHTML =
+      `<h3>${row ? "Edit" : "Tambah"} ${esc(table.label)}</h3>` +
+      table.fields.map(([key, label, type]) =>
+        `<label>${esc(label)}` +
+        (type === "textarea"
+          ? `<textarea name="${key}" rows="4" required>${esc(row?.[key])}</textarea>`
+          : `<input type="${type}" name="${key}"
+              value="${esc(row?.[key] ?? (type === "number" ? 0 : ""))}" required>`) +
+        `</label>`
+      ).join("") +
+      `<label class="check">
+        <input type="checkbox" name="is_published"
+          ${row?.is_published ? "checked" : ""}>
+        Terbitkan di website
+      </label>
+      <button class="retry-button">Simpan</button>
+      <button type="button" class="retry-button" data-action="cancel">Batal</button>`;
+  }
+
+  async function load() {
+    const table = TABLES[current];
+    const name = current;
+
+    $("list").textContent = "Memuat data...";
+
+    const { data, error } = await supabase
+      .from(name)
+      .select("*")
+      .order(table.order, {
+        ascending: table.order !== "created_at"
+      });
+
+    if (name !== current) return;
+
+    if (error) {
+      $("list").textContent = "";
+      return say("Gagal memuat: " + error.message, true);
+    }
+
+    rows = data || [];
+
+    $("list").innerHTML = rows.length
+      ? rows.map(row =>
+        `<div class="data-card">
+          ${table.fields.map(([key, label]) =>
+            `<p><strong>${esc(label)}:</strong> ${esc(row[key])}</p>`
+          ).join("")}
+          ${table.readOnly ? "" :
+            `<p><strong>Status:</strong>
+              ${row.is_published ? "Terbit" : "Draf"}
+            </p>`
+          }
+          <div class="actions">
+            ${table.readOnly ? "" :
+              `<button class="retry-button" data-action="edit"
+                data-id="${esc(row.id)}">Edit</button>`
+            }
+            <button class="retry-button" data-action="delete"
+              data-id="${esc(row.id)}">Hapus</button>
+          </div>
+        </div>`
+      ).join("")
+      : "<p>Belum ada data.</p>";
+  }
+
+  // ==============================
+  // PENGATURAN PERSYARATAN SPMB
+  // ==============================
+
+  function drawRequirementForm(row = null) {
+    editingId = row ? String(row.id) : null;
+
+    $("editor").hidden = false;
+
+    const requirementStatus = !row
+      ? "required"
+      : !row.is_active
+        ? "inactive"
+        : row.is_required
+          ? "required"
+          : "optional";
+
+    $("editor").innerHTML = `
+      <h3>${row ? "Edit" : "Tambah"} Persyaratan SPMB</h3>
+
+      <p class="muted">
+        Pengaturan ini berlaku untuk unit pendidikan yang dipilih.
+      </p>
+
+      <label>Unit Pendidikan
+        <select name="unit_code" required>
+          ${Object.entries(UNITS).map(([code, label]) =>
+            `<option value="${code}"
+              ${row?.unit_code === code ? "selected" : ""}>
+              ${label}
+            </option>`
+          ).join("")}
+        </select>
+      </label>
+
+      <label>Nama Dokumen
+        <input name="document_name"
+          value="${esc(row?.document_name)}"
+          placeholder="Contoh: Kartu Keluarga"
+          required>
+      </label>
+
+      <label>Status Persyaratan
+        <select name="requirement_status">
+          <option value="required"
+            ${requirementStatus === "required" ? "selected" : ""}>
+            Wajib
+          </option>
+          <option value="optional"
+            ${requirementStatus === "optional" ? "selected" : ""}>
+            Opsional
+          </option>
+          <option value="inactive"
+            ${requirementStatus === "inactive" ? "selected" : ""}>
+            Nonaktif
+          </option>
+        </select>
+      </label>
+
+      <label>Urutan Tampilan
+        <input type="number" name="sort_order" min="0"
+          value="${esc(row?.sort_order ?? 0)}" required>
+      </label>
+
+      <label>Batas Ukuran File (MB)
+        <input type="number" name="max_size_mb" min="1" max="5"
+          value="${esc(row?.max_size_mb ?? 5)}" required>
+      </label>
+
+      <button class="retry-button">Simpan Persyaratan</button>
+      <button type="button" class="retry-button" data-action="cancel">Batal</button>
+    `;
+  }
+
+  async function loadRequirements() {
+    $("list").textContent = "Memuat persyaratan...";
+
+    const { data, error } = await supabase
+      .from("spmb_requirements")
+      .select("*")
+      .order("unit_code")
+      .order("sort_order");
+
+    if (current !== "spmb_requirements") return;
+
+    if (error) {
+      $("list").textContent = "";
+      return say("Gagal memuat persyaratan: " + error.message, true);
+    }
+
+    rows = data || [];
+
+    $("list").innerHTML = rows.length
+      ? rows.map(row => `
+        <div class="data-card">
+          <p><strong>Unit:</strong> ${esc(UNITS[row.unit_code] || row.unit_code)}</p>
+          <p><strong>Dokumen:</strong> ${esc(row.document_name)}</p>
+          <p><strong>Status:</strong>
+            <span class="status-pill">
+              ${!row.is_active ? "Nonaktif" : row.is_required ? "Wajib" : "Opsional"}
+            </span>
+          </p>
+          <p><strong>Urutan:</strong> ${esc(row.sort_order)}</p>
+          <p><strong>Ukuran maksimal:</strong> ${esc(row.max_size_mb)} MB</p>
+          <div class="actions">
+            <button class="retry-button" data-action="edit"
+              data-id="${esc(row.id)}">Edit</button>
+            <button class="retry-button" data-action="delete"
+              data-id="${esc(row.id)}">Hapus</button>
+          </div>
+        </div>
+      `).join("")
+      : "<p>Belum ada persyaratan.</p>";
+  }
+
+  // ==============================
+  // PENDAFTAR SPMB
+  // ==============================
+
+  async function loadApplications() {
+    $("editor").hidden = true;
+    $("list").textContent = "Memuat data pendaftar...";
+
+    const { data, error } = await supabase
+      .from("spmb_applications")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (current !== "spmb_applications") return;
+
+    if (error) {
+      $("list").textContent = "";
+      return say("Gagal memuat pendaftar: " + error.message, true);
+    }
+
+    rows = data || [];
+
+    $("list").innerHTML = `
+      <div class="box">
+        <h3>Data Pendaftar SPMB</h3>
+        <p>Jumlah pendaftar: <strong>${rows.length}</strong></p>
+        <div class="actions">
+          <button class="retry-button" data-action="export-csv">
+            Ekspor Data CSV
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <main class="container">
-    <p id="status" role="status"></p>
+      ${rows.length ? rows.map(row => `
+        <div class="data-card">
+          <p><strong>Nama:</strong> ${esc(row.full_name)}</p>
+          <p><strong>Unit:</strong> ${esc(UNITS[row.unit_code] || row.unit_code)}</p>
+          <p><strong>Nomor HP:</strong> ${esc(row.parent_phone)}</p>
+          <p><strong>Tanggal daftar:</strong> ${esc(row.created_at)}</p>
+          <p><strong>Status:</strong>
+            <span class="status-pill">${esc(row.status)}</span>
+          </p>
+          <div class="actions">
+            <button class="retry-button" data-action="view-applicant"
+              data-id="${esc(row.id)}">Lihat Detail</button>
+            <button class="retry-button" data-action="delete-applicant"
+              data-id="${esc(row.id)}">Hapus Pendaftar</button>
+          </div>
+        </div>
+      `).join("") : "<p>Belum ada pendaftar.</p>"}
+    `;
+  }
 
-    <form id="login" class="box">
-      <h2>Masuk Administrator</h2>
-      <label>Email <input type="email" name="email" autocomplete="username" required></label>
-      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
-      <button class="retry-button">Masuk</button>
-    </form>
+  async function viewApplication(id) {
+    const application = rows.find(row => String(row.id) === id);
+    if (!application) return;
 
-    <div id="panel" hidden>
-      <div class="tabs" id="tabs"></div>
-      <form id="editor" class="box"></form>
-      <div id="list"></div>
-    </div>
-  </main>
+    selectedApplication = application;
+    editingId = String(application.id);
 
-  <script type="module">
-    import { supabase } from "./js/supabase.js";
+    $("editor").hidden = false;
+    $("editor").innerHTML = "<p>Memuat detail pendaftar...</p>";
+    $("editor").scrollIntoView({ behavior: "smooth" });
 
-    const $ = id => document.getElementById(id);
-    const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const { data: documents, error } = await supabase
+      .from("spmb_documents")
+      .select("id, requirement_id, file_path, original_filename, mime_type, size_bytes, spmb_requirements(document_name)")
+      .eq("application_id", application.id);
 
-    // [nama kolom, label, jenis isian]
-    const TABLES = {
-      profiles_units: { label: "Profil Unit", order: "name",
-        fields: [["name", "Nama Unit", "text"], ["description", "Deskripsi", "textarea"]] },
-      staff_directory: { label: "Guru & Pembina", order: "display_order",
-        fields: [["full_name", "Nama Lengkap", "text"], ["role_title", "Jabatan", "text"], ["display_order", "Urutan Tampil", "number"]] },
-      announcements: { label: "Pengumuman", order: "created_at",
-        fields: [["title", "Judul", "text"], ["summary", "Ringkasan", "textarea"]] },
-      information_requests: { label: "Permohonan", order: "created_at", readOnly: true,
-        fields: [["requester_name", "Nama"], ["contact_info", "Kontak"], ["unit_target", "Unit"], ["subject", "Subjek"], ["message", "Pesan"], ["created_at", "Waktu"]] }
-    };
-
-    let current = "profiles_units", rows = [], editingId = null;
-    const say = (text, bad = false) => {
-      $("status").textContent = text;
-      $("status").className = bad ? "error-message" : "success-message";
-    };
-
-    function drawForm(row = null) {
-      const t = TABLES[current];
-      editingId = row ? String(row.id) : null;
-      $("editor").hidden = !!t.readOnly;
-      if (t.readOnly) return;
-      $("editor").innerHTML =
-        `<h3>${row ? "Edit" : "Tambah"} ${esc(t.label)}</h3>` +
-        t.fields.map(([key, label, type]) => `<label>${label}` +
-          (type === "textarea"
-            ? `<textarea name="${key}" rows="4" required>${esc(row?.[key])}</textarea>`
-            : `<input type="${type}" name="${key}" value="${esc(row?.[key] ?? (type === "number" ? 0 : ""))}" required>`) +
-          `</label>`).join("") +
-        `<label class="check"><input type="checkbox" name="is_published" ${row?.is_published ? "checked" : ""}> Terbitkan di website</label>
-         <button class="retry-button">Simpan</button>
-         <button type="button" class="retry-button" data-action="cancel">Batal</button>`;
+    if (error) {
+      $("editor").innerHTML = "";
+      return say("Gagal memuat dokumen: " + error.message, true);
     }
 
-    async function load() {
-      const t = TABLES[current];
-      const name = current;
-      $("list").textContent = "Memuat...";
-      const { data, error } = await supabase.from(name).select("*")
-        .order(t.order, { ascending: t.order !== "created_at" });
-      if (name !== current) return;
-      if (error) { $("list").textContent = ""; return say("Gagal memuat: " + error.message, true); }
-      rows = data;
-      $("list").innerHTML = rows.length ? rows.map(r => `<div class="data-card">` +
-        t.fields.map(([key, label]) => `<p><strong>${label}:</strong> ${esc(r[key])}</p>`).join("") +
-        (t.readOnly ? "" : `<p><strong>Status:</strong> ${r.is_published ? "Terbit" : "Draf"}</p>`) +
-        `<div class="actions">` +
-        (t.readOnly ? "" : `<button class="retry-button" data-action="edit" data-id="${esc(r.id)}">Edit</button>`) +
-        `<button class="retry-button" data-action="delete" data-id="${esc(r.id)}">Hapus</button></div></div>`).join("")
-        : "<p>Belum ada data.</p>";
+    $("editor").innerHTML = `
+      <h3>Detail Pendaftar</h3>
+
+      <label>Nama Lengkap
+        <input name="full_name" value="${esc(application.full_name)}" required>
+      </label>
+
+      <label>Jenis Kelamin
+        <input name="gender" value="${esc(application.gender)}">
+      </label>
+
+      <label>Tempat Lahir
+        <input name="birth_place" value="${esc(application.birth_place)}">
+      </label>
+
+      <label>Tanggal Lahir
+        <input type="date" name="birth_date"
+          value="${esc(application.birth_date)}">
+      </label>
+
+      <label>NISN
+        <input name="nisn" value="${esc(application.nisn)}">
+      </label>
+
+      <label>Nama Orang Tua/Wali
+        <input name="parent_name" value="${esc(application.parent_name)}">
+      </label>
+
+      <label>Nomor HP Orang Tua/Wali
+        <input name="parent_phone" value="${esc(application.parent_phone)}">
+      </label>
+
+      <label>Email
+        <input type="email" name="email" value="${esc(application.email)}">
+      </label>
+
+      <label>Alamat
+        <textarea name="address" rows="3">${esc(application.address)}</textarea>
+      </label>
+
+      <label>Sekolah Asal
+        <input name="previous_school" value="${esc(application.previous_school)}">
+      </label>
+
+      <label>Status Pendaftaran
+        <select name="status">
+          <option value="Menunggu" ${application.status === "Menunggu" ? "selected" : ""}>Menunggu</option>
+          <option value="Diterima" ${application.status === "Diterima" ? "selected" : ""}>Diterima</option>
+          <option value="Ditolak" ${application.status === "Ditolak" ? "selected" : ""}>Ditolak</option>
+        </select>
+      </label>
+
+      <label>Catatan Administrator
+        <textarea name="admin_notes" rows="3">${esc(application.admin_notes)}</textarea>
+      </label>
+
+      <button class="retry-button">Simpan Perubahan Pendaftar</button>
+      <button type="button" class="retry-button" data-action="back-applicants">
+        Kembali ke Daftar
+      </button>
+
+      <h3 class="admin-section-title">Dokumen Pendaftar</h3>
+
+      ${documents?.length ? documents.map(doc => `
+        <div class="document-row">
+          <p><strong>
+            ${esc(doc.spmb_requirements?.document_name || "Dokumen")}
+          </strong></p>
+          <p>${esc(doc.original_filename)}</p>
+          <p class="muted">
+            ${esc(doc.mime_type)} ·
+            ${(Number(doc.size_bytes || 0) / 1024 / 1024).toFixed(2)} MB
+          </p>
+          <button type="button" class="retry-button"
+            data-action="download-document"
+            data-path="${esc(doc.file_path)}"
+            data-filename="${esc(doc.original_filename)}">
+            Unduh Dokumen
+          </button>
+        </div>
+      `).join("") : "<p>Belum ada dokumen yang diunggah.</p>"}
+
+      ${documents?.length ? `
+        <div class="actions">
+          <button type="button" class="retry-button"
+            data-action="download-all-pdf">
+            Gabungkan Semua Dokumen ke PDF
+          </button>
+        </div>
+      ` : ""}
+    `;
+
+    // Simpan dokumen untuk proses unduh PDF.
+    $("editor").dataset.documents = JSON.stringify(
+      (documents || []).map(doc => ({
+        file_path: doc.file_path,
+        original_filename: doc.original_filename,
+        mime_type: doc.mime_type
+      }))
+    );
+  }
+
+  async function saveApplication(form) {
+    const values = Object.fromEntries(new FormData(form));
+
+    const allowedFields = [
+      "full_name", "gender", "birth_place", "birth_date",
+      "nisn", "parent_name", "parent_phone", "email",
+      "address", "previous_school", "status", "admin_notes"
+    ];
+
+    const update = {};
+    allowedFields.forEach(key => {
+      if (key in values) update[key] = values[key] || null;
+    });
+
+    const { error } = await supabase
+      .from("spmb_applications")
+      .update(update)
+      .eq("id", selectedApplication.id);
+
+    if (error) return say("Gagal menyimpan pendaftar: " + error.message, true);
+
+    say("Data pendaftar berhasil diperbarui.");
+    await loadApplications();
+    await viewApplication(String(selectedApplication.id));
+  }
+
+  // ==============================
+  // UNDUH DOKUMEN SECARA PRIVAT
+  // ==============================
+
+  async function downloadDocument(path, filename) {
+    say("Mengunduh dokumen...");
+
+    const { data, error } = await supabase
+      .storage
+      .from("spmb-documents")
+      .download(path);
+
+    if (error) return say("Gagal mengunduh: " + error.message, true);
+
+    const url = URL.createObjectURL(data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename || "dokumen-pendaftar";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    say("Dokumen berhasil diunduh.");
+  }
+
+  async function downloadAllPDF() {
+    const documents = JSON.parse($("editor").dataset.documents || "[]");
+
+    if (!documents.length) {
+      return say("Tidak ada dokumen untuk digabungkan.", true);
     }
 
-    function openTab(name) {
-      current = name;
-      $("status").textContent = "";
-      $("tabs").innerHTML = Object.entries(TABLES).map(([key, t]) =>
-        `<button class="retry-button" data-tab="${key}" ${key === name ? 'style="background:#8a6f2f"' : ""}>${t.label}</button>`).join("");
-      drawForm();
-      load();
-    }
+    say("Menyiapkan PDF gabungan...");
 
-    async function refreshSession() {
-      const { data: { session } } = await supabase.auth.getSession();
-      let admin = false;
-      if (session) {
-        const { data, error } = await supabase.rpc("is_admin");
-        admin = data === true;
-        if (error) say("Gagal memeriksa akses: " + error.message, true);
-        else if (!admin) say("Akun ini bukan administrator.", true);
-        if (!admin) await supabase.auth.signOut();
+    try {
+      const { PDFDocument, StandardFonts, rgb } =
+        await import("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm");
+
+      const merged = await PDFDocument.create();
+      const font = await merged.embedFont(StandardFonts.Helvetica);
+
+      const cover = merged.addPage([595.28, 841.89]);
+      cover.drawText("DOKUMEN PENDAFTAR SPMB", {
+        x: 45, y: 790, size: 18, font, color: rgb(0.07, 0.24, 0.20)
+      });
+      cover.drawText("Nama: " + (selectedApplication.full_name || "-"), {
+        x: 45, y: 750, size: 12, font
+      });
+      cover.drawText("Unit: " + (UNITS[selectedApplication.unit_code] || "-"), {
+        x: 45, y: 728, size: 12, font
+      });
+      cover.drawText("Status: " + (selectedApplication.status || "-"), {
+        x: 45, y: 706, size: 12, font
+      });
+
+      let included = 0;
+
+      for (const doc of documents) {
+        const { data, error } = await supabase
+          .storage
+          .from("spmb-documents")
+          .download(doc.file_path);
+
+        if (error) {
+          throw new Error("Gagal mengambil " + doc.original_filename + ": " + error.message);
+        }
+
+        const bytes = await data.arrayBuffer();
+        const mime = (doc.mime_type || "").toLowerCase();
+
+        if (mime === "application/pdf") {
+          const source = await PDFDocument.load(bytes);
+          const pages = await merged.copyPages(source, source.getPageIndices());
+          pages.forEach(page => merged.addPage(page));
+          included++;
+        } else if (mime === "image/jpeg" || mime === "image/jpg" ||
+                   mime === "image/png") {
+          const image = mime === "image/png"
+            ? await merged.embedPng(bytes)
+            : await merged.embedJpg(bytes);
+
+          const page = merged.addPage([595.28, 841.89]);
+          const maxWidth = 500;
+          const maxHeight = 700;
+          const scale = Math.min(
+            maxWidth / image.width,
+            maxHeight / image.height,
+            1
+          );
+
+          page.drawText(doc.original_filename || "Dokumen", {
+            x: 40, y: 805, size: 10, font
+          });
+
+          page.drawImage(image, {
+            x: (595.28 - image.width * scale) / 2,
+            y: (841.89 - image.height * scale) / 2,
+            width: image.width * scale,
+            height: image.height * scale
+          });
+          included++;
+        }
       }
-      $("login").hidden = admin;
-      $("panel").hidden = !admin;
-      $("logout").hidden = !admin;
-      if (admin) openTab(current);
+
+      if (!included) {
+        throw new Error("Tidak ada dokumen PDF atau gambar yang dapat digabungkan.");
+      }
+
+      const pdfBytes = await merged.save();
+      const blob = new Blob([pdfBytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Dokumen-SPMB-" +
+        (selectedApplication.full_name || "Pendaftar").replace(/[^a-z0-9_-]/gi, "-") +
+        ".pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      say("PDF gabungan berhasil dibuat.");
+    } catch (error) {
+      say("Gagal membuat PDF: " + error.message, true);
+    }
+  }
+
+  // ==============================
+  // EKSPOR CSV
+  // ==============================
+
+  function exportCSV() {
+    if (!rows.length) return say("Belum ada data untuk diekspor.", true);
+
+    const columns = [
+      "full_name", "unit_code", "gender", "birth_place",
+      "birth_date", "nisn", "parent_name", "parent_phone",
+      "email", "address", "previous_school", "status",
+      "admin_notes", "created_at"
+    ];
+
+    const csvCell = value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"';
+
+    const csv = [
+      columns.map(csvCell).join(","),
+      ...rows.map(row => columns.map(key => csvCell(row[key])).join(","))
+    ].join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Data-Pendaftar-SPMB.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+
+    say("Data pendaftar berhasil diekspor.");
+  }
+
+  // ==============================
+  // MENU DAN NAVIGASI
+  // ==============================
+
+  function openTab(name) {
+    current = name;
+    selectedApplication = null;
+    editingId = null;
+    $("status").textContent = "";
+
+    const menu = [
+      ...Object.entries(TABLES).map(([key, table]) => ({
+        key, label: table.label
+      })),
+      { key: "spmb_requirements", label: "Persyaratan SPMB" },
+      { key: "spmb_applications", label: "Pendaftar SPMB" }
+    ];
+
+    $("tabs").innerHTML = menu.map(item => `
+      <button class="retry-button" data-tab="${item.key}"
+        ${item.key === name ? 'style="background:#8a6f2f"' : ""}>
+        ${item.label}
+      </button>
+    `).join("");
+
+    if (name === "spmb_requirements") {
+      drawRequirementForm();
+      loadRequirements();
+      return;
     }
 
-    $("login").addEventListener("submit", async e => {
-      e.preventDefault();
-      say("Memeriksa...");
-      const { error } = await supabase.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
-      if (error) return say("Gagal masuk: " + error.message, true);
-      e.target.reset();
-      say("");
-      refreshSession();
-    });
+    if (name === "spmb_applications") {
+      $("editor").hidden = true;
+      loadApplications();
+      return;
+    }
 
-    $("logout").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      location.reload();
-    });
+    drawForm();
+    load();
+  }
 
-    $("tabs").addEventListener("click", e => {
-      if (e.target.dataset.tab) openTab(e.target.dataset.tab);
-    });
+  // ==============================
+  // SIMPAN PERSYARATAN
+  // ==============================
 
-    $("editor").addEventListener("click", e => {
-      if (e.target.dataset.action === "cancel") drawForm();
-    });
+  async function saveRequirement(form) {
+    const formData = new FormData(form);
+    const status = formData.get("requirement_status");
+    const documentName = String(formData.get("document_name") || "").trim();
+    const maxSize = Number(formData.get("max_size_mb"));
 
-    $("editor").addEventListener("submit", async e => {
-      e.preventDefault();
-      const values = Object.fromEntries(new FormData(e.target));
+    if (!documentName) {
+      return say("Nama dokumen harus diisi.", true);
+    }
+
+    if (!Number.isInteger(maxSize) || maxSize < 1 || maxSize > 5) {
+      return say("Ukuran file harus antara 1 sampai 5 MB.", true);
+    }
+
+    const values = {
+      unit_code: formData.get("unit_code"),
+      document_name: documentName,
+      is_active: status !== "inactive",
+      is_required: status === "required",
+      sort_order: Number(formData.get("sort_order")),
+      max_size_mb: maxSize,
+      allowed_mime_types: [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+      ]
+    };
+
+    const query = editingId
+      ? supabase.from("spmb_requirements").update(values).eq("id", editingId)
+      : supabase.from("spmb_requirements").insert(values);
+
+    const { error } = await query;
+
+    if (error) {
+      return say("Gagal menyimpan persyaratan: " + error.message, true);
+    }
+
+    say("Persyaratan berhasil disimpan.");
+    drawRequirementForm();
+    await loadRequirements();
+  }
+
+  // ==============================
+  // HAPUS PENDAFTAR DAN BERKAS
+  // ==============================
+
+  async function deleteApplicant(id) {
+    if (!confirm("Hapus pendaftar ini beserta data dokumennya?")) return;
+
+    const { data: documents, error: docError } = await supabase
+      .from("spmb_documents")
+      .select("file_path")
+      .eq("application_id", id);
+
+    if (docError) {
+      return say("Gagal memeriksa dokumen: " + docError.message, true);
+    }
+
+    const paths = (documents || []).map(doc => doc.file_path);
+
+    if (paths.length) {
+      const { error: storageError } = await supabase
+        .storage.from("spmb-documents").remove(paths);
+
+      if (storageError) {
+        return say("Gagal menghapus file penyimpanan: " + storageError.message, true);
+      }
+    }
+
+    const { error } = await supabase
+      .from("spmb_applications")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      return say("Gagal menghapus pendaftar: " + error.message, true);
+    }
+
+    selectedApplication = null;
+    say("Data pendaftar berhasil dihapus.");
+    await loadApplications();
+  }
+
+  // ==============================
+  // LOGIN DAN PEMERIKSAAN ADMIN
+  // ==============================
+
+  async function refreshSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    let admin = false;
+
+    if (session) {
+      const { data, error } = await supabase.rpc("is_admin");
+      admin = data === true;
+
+      if (error) {
+        say("Gagal memeriksa akses: " + error.message, true);
+      } else if (!admin) {
+        say("Akun ini bukan administrator.", true);
+      }
+
+      if (!admin) await supabase.auth.signOut();
+    }
+
+    $("login").hidden = admin;
+    $("panel").hidden = !admin;
+    $("logout").hidden = !admin;
+
+    if (admin) openTab(current);
+  }
+
+  $("login").addEventListener("submit", async event => {
+    event.preventDefault();
+    say("Memeriksa akun...");
+
+    const { error } = await supabase.auth.signInWithPassword(
+      Object.fromEntries(new FormData(event.target))
+    );
+
+    if (error) return say("Gagal masuk: " + error.message, true);
+
+    event.target.reset();
+    await refreshSession();
+  });
+
+  $("logout").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    location.reload();
+  });
+
+  // ==============================
+  // KLIK MENU
+  // ==============================
+
+  $("tabs").addEventListener("click", event => {
+    const button = event.target.closest("button[data-tab]");
+    if (button) openTab(button.dataset.tab);
+  });
+
+  // ==============================
+  // KLIK FORM
+  // ==============================
+
+  $("editor").addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const { action, path, filename } = button.dataset;
+
+    if (action === "cancel") {
+      drawForm();
+    }
+
+    if (action === "back-applicants") {
+      $("editor").hidden = true;
+      await loadApplications();
+    }
+
+    if (action === "download-document") {
+      await downloadDocument(path, filename);
+    }
+
+    if (action === "download-all-pdf") {
+      await downloadAllPDF();
+    }
+  });
+
+  // ==============================
+  // SIMPAN FORM
+  // ==============================
+
+  $("editor").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (busy) return;
+
+    setBusy(true);
+
+    try {
+      if (current === "spmb_requirements") {
+        await saveRequirement(event.target);
+        return;
+      }
+
+      if (current === "spmb_applications" && selectedApplication) {
+        await saveApplication(event.target);
+        return;
+      }
+
+      if (!TABLES[current]) return;
+
+      const values = Object.fromEntries(new FormData(event.target));
       values.is_published = "is_published" in values;
-      if ("display_order" in values) values.display_order = Number(values.display_order);
+
+      if ("display_order" in values) {
+        values.display_order = Number(values.display_order);
+      }
+
       const table = supabase.from(current);
-      const query = editingId ? table.update(values).eq("id", editingId) : table.insert(values);
+
+      const query = editingId
+        ? table.update(values).eq("id", editingId)
+        : table.insert(values);
+
       const { data, error } = await query.select();
-      if (error || !data.length) return say("Gagal menyimpan: " + (error?.message ?? "tidak ada izin"), true);
-      say("Data tersimpan.");
+
+      if (error || !data?.length) {
+        return say("Gagal menyimpan: " + (error?.message || "Tidak ada izin"), true);
+      }
+
+      say("Data berhasil disimpan.");
       drawForm();
-      load();
-    });
+      await load();
+    } catch (error) {
+      say("Terjadi kesalahan: " + error.message, true);
+    } finally {
+      setBusy(false);
+    }
+  });
 
-    $("list").addEventListener("click", async e => {
-      const { action, id } = e.target.dataset;
-      if (action === "edit") {
-        drawForm(rows.find(r => String(r.id) === id));
-        $("editor").scrollIntoView();
+  // ==============================
+  // KLIK DAFTAR DATA
+  // ==============================
+
+  $("list").addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button || busy) return;
+
+    const { action, id } = button.dataset;
+
+    if (action === "export-csv") {
+      exportCSV();
+      return;
+    }
+
+    if (action === "view-applicant") {
+      await viewApplication(id);
+      return;
+    }
+
+    if (action === "delete-applicant") {
+      await deleteApplicant(id);
+      return;
+    }
+
+    if (action === "edit") {
+      const row = rows.find(item => String(item.id) === id);
+      if (!row) return;
+
+      if (current === "spmb_requirements") {
+        drawRequirementForm(row);
+      } else {
+        drawForm(row);
       }
-      if (action === "delete" && confirm("Hapus data ini? Tidak bisa dibatalkan.")) {
-        const { data, error } = await supabase.from(current).delete().eq("id", id).select();
-        if (error || !data.length) return say("Gagal menghapus: " + (error?.message ?? "tidak ada izin"), true);
-        say("Data dihapus.");
+
+      $("editor").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    if (action === "delete") {
+      if (!confirm("Hapus data ini? Tidak bisa dibatalkan.")) return;
+
+      const tableName = current === "spmb_requirements"
+        ? "spmb_requirements"
+        : current;
+
+      const { data, error } = await supabase
+        .from(tableName)
+        .delete()
+        .eq("id", id)
+        .select();
+
+      if (error || !data?.length) {
+        const message = error?.message || "Tidak ada izin";
+        if (current === "spmb_requirements") {
+          return say(
+            "Persyaratan tidak dapat dihapus. Jika sudah dipakai pendaftar, ubah statusnya menjadi Nonaktif. " + message,
+            true
+          );
+        }
+        return say("Gagal menghapus: " + message, true);
+      }
+
+      say("Data berhasil dihapus.");
+
+      if (current === "spmb_requirements") {
+        drawRequirementForm();
+        await loadRequirements();
+      } else {
         drawForm();
-        load();
+        await load();
       }
-    });
+    }
+  });
 
-    refreshSession();
-  </script>
+  refreshSession();
+</script>
 </body>
 </html>
