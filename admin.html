@@ -949,6 +949,70 @@
   }
 
   // ==============================
+  // EDITOR STRUKTUR ORGANISASI AIC
+  // ==============================
+
+  function drawOrganizationEditor() {
+    $("editor").hidden = true;
+
+    $("list").innerHTML = `
+      <div class="box">
+        <h2 style="color:#123c32">
+          Editor Struktur Organisasi
+        </h2>
+
+        <p class="muted">
+          Kelola struktur utama AIC dan struktur masing-masing unit.
+        </p>
+
+        <label>Pilih Diagram Organisasi
+          <select id="organization-diagram">
+            <option value="AIC">Struktur Utama AIC</option>
+            <option value="SMP">Struktur SMP ANNASIRIYAH</option>
+            <option value="PKBM">Struktur PKBM ANNASIRIYAH</option>
+            <option value="PESANTREN">Struktur Pondok Pesantren ANNASIRIYAH</option>
+          </select>
+        </label>
+
+        <div class="actions">
+          <button type="button" class="retry-button"
+            id="organization-add">
+            + Tambah Kotak Jabatan
+          </button>
+
+          <button type="button" class="retry-button"
+            id="organization-save">
+            Simpan Perubahan
+          </button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Area Diagram</h3>
+        <p class="muted">
+          Area ini nantinya menjadi tempat mengatur kotak jabatan
+          dengan cara drag-and-drop.
+        </p>
+
+        <div id="organization-canvas"
+          style="
+            min-height:450px;
+            position:relative;
+            overflow:auto;
+            border:2px dashed #d6bd7b;
+            border-radius:12px;
+            background:#f8f9f6;
+            padding:20px;
+          ">
+          <p style="text-align:center;color:#66736d">
+            Editor sedang disiapkan...
+          </p>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==============================
   // MENU DAN NAVIGASI
   // ==============================
 
@@ -964,6 +1028,7 @@
       })),
             { key: "spmb_requirements", label: "Persyaratan SPMB" },
       { key: "spmb_applications", label: "Pendaftar SPMB" },
+      { key: "organization_editor", label: "Editor Struktur Organisasi" },
     ];
     $("tabs").innerHTML = menu.map(item => `
       <button class="retry-button" data-tab="${item.key}"
@@ -988,6 +1053,10 @@
       loadLeadership();
       return;
     }
+    if (name === "organization_editor") {
+  drawOrganizationEditor();
+  return;
+}
     drawForm();
     load();
   }
