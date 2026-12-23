@@ -34,7 +34,8 @@ export async function loadAnnouncements() {
 }
 
 export async function submitInformationRequest(payload) {
-  const { data, error } = await supabase
+  // Tanpa .select(): pengunjung publik boleh mengirim, tetapi tidak boleh membaca
+  const { error } = await supabase
     .from("information_requests")
     .insert([{
       requester_name: payload.requester_name,
@@ -42,10 +43,7 @@ export async function submitInformationRequest(payload) {
       unit_target: payload.unit_target,
       subject: payload.subject,
       message: payload.message
-    }])
-    .select("id, created_at")
-    .single();
+    }]);
 
   if (error) throw error;
-  return data;
 }
