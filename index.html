@@ -285,12 +285,16 @@
         "Belum ada data direktori terbit.");
       renderList("leadership-list", app.loadLeadership,
   p => `
-    <article class="data-card leadership-card">
-      ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.full_name)}" style="width:100%;height:220px;object-fit:cover;object-position:center 20%;">` : ""}
-      <h3>${esc(p.full_name)}</h3>
-      <p>${esc(p.position)}</p>
-    </article>
-  `,
+  <article class="data-card leadership-card">
+    ${p.image_url ? `
+      <img src="${esc(p.image_url)}"
+        alt="${esc(p.full_name)}"
+        style="width:100%;height:220px;object-fit:contain;object-position:center;background:#eaf2ed;padding:8px;">
+    ` : ""}
+    <h3>${esc(p.full_name)}</h3>
+    <p>${esc(p.position)}</p>
+  </article>
+`,
   "Belum ada data pimpinan yang ditampilkan.");
       renderList("announcements-list", app.loadAnnouncements,
         a => `<article class="data-card"><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></article>`,
