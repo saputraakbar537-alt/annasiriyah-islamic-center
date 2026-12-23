@@ -897,3 +897,23 @@ body, p, li, span, div {
 h1, h2, h3, .hero-title {
   font-family: var(--font-heading);
 }
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.main-nav a {
+  font-size: 16px;
+  font-weight: 600;
+  color: #123c32;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.main-nav a:hover,
+.main-nav a:focus-visible {
+  color: #0d2b24;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
