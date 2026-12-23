@@ -1683,6 +1683,7 @@ if (current === "leadership_profiles") {
     const { action, id } = button.dataset;
     // EDIT PROGRAM
 if (action === "program-edit") {
+  say("Tombol Edit berhasil diklik.");
   const program = rows.find(item => String(item.id) === id);
 
   if (!program) {
