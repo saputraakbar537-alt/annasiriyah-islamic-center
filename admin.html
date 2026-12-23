@@ -1300,6 +1300,7 @@ async function loadOrganizationDiagram() {
             { key: "spmb_requirements", label: "Persyaratan SPMB" },
       { key: "spmb_applications", label: "Pendaftar SPMB" },
       { key: "organization_editor", label: "Editor Struktur Organisasi" },
+      { key: "programs", label: "Manajemen Program" },
     ];
     $("tabs").innerHTML = menu.map(item => `
       <button class="retry-button" data-tab="${item.key}"
@@ -1326,6 +1327,10 @@ async function loadOrganizationDiagram() {
     }
     if (name === "organization_editor") {
   drawOrganizationEditor();
+  return;
+}
+    if (name === "programs") {
+  loadPrograms();
   return;
 }
     drawForm();
