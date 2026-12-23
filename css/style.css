@@ -904,9 +904,9 @@ h1, h2, h3, .hero-title {
 }
 
 .main-nav a {
-  font-size: 16px;
+  font-size: 18px;!important;
   font-weight: 600;
-  color: #123c32;
+  color: #123c32;!important;
   text-decoration: none;
   white-space: nowrap;
 }
