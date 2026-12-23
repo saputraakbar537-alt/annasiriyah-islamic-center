@@ -1192,7 +1192,7 @@ async function loadOrganizationDiagram() {
 }
   function drawProgramForm(program = null) {
   $("editor").hidden = false;
-
+$("editor").dataset.id = program?.id || "";
   $("editor").innerHTML = `
     <div class="box">
       <h2 style="color:#123c32">
