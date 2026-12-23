@@ -1240,8 +1240,8 @@ async function loadOrganizationDiagram() {
           <button class="retry-button" type="submit">Simpan Program</button>
           <button class="retry-button" type="button"
             id="program-cancel">Batal</button>
-        </div>
-      </form>
+                </div>
+      </div>
     </div>
   `;
 }
@@ -1605,12 +1605,13 @@ async function saveProgram(event) {
   // ==============================
 
   $("editor").addEventListener("submit", async event => {
-      if (current === "programs") {
-  await saveProgram(event);
-  return;
-}
+     $("editor").addEventListener("submit", async event => {
+  if (current === "programs") {
+    await saveProgram(event);
+    return;
   }
-    event.preventDefault();
+
+  event.preventDefault();
 
     if (busy) return;
 
