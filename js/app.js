@@ -47,3 +47,15 @@ export async function submitInformationRequest(payload) {
 
   if (error) throw error;
 }
+
+// Mengambil data struktur kepemimpinan yang aktif
+export async function loadLeadership() {
+  const { data, error } = await supabase
+    .from("leadership_profiles")
+    .select("*")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) throw error;
+  return data ?? [];
+}
