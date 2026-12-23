@@ -1,34 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Annasiriyah Islamic Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23123C32'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='%23D6BD7B' font-family='Arial' font-weight='bold'>A</text></svg>">
 </head>
-  
-  <!-- TOMBOL WHATSAPP -->
-  <a
-    href="https://wa.me/6285723461306?text=Assalamu%27alaikum%2C%20saya%20ingin%20mendapatkan%20informasi%20tentang%20ANNASIRIYAH%20ISLAMIC%20CENTER."
-    class="whatsapp-float"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Hubungi Annasiriyah melalui WhatsApp"
-  >
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M24 4C13 4 4 12.7 4 23.5c0 3.8 1.1 7.4 3.1 10.5L4 44l10.3-2.7A20.4 20.4 0 0 0 24 43c11 0 20-8.7 20-19.5S35 4 24 4Z"
-        fill="none" stroke="currentColor" stroke-width="2.8"/>
-      <path d="M17 14c-1.5 0-3 2-3 4.2 0 5.3 7.1 13.1 13.4 14.4 2.5.5 5.3-1.4 5.5-3.4.1-.8-4.6-3.2-5.3-3.1-.7.1-1.8 2-2.5 2-1.3 0-6.2-4.4-6.2-5.7 0-.6 1.7-1.8 1.6-2.5-.1-.7-2.7-5.9-3.5-5.9Z"
-        fill="currentColor"/>
-    </svg>
-    <span>Hubungi Kami</span>
-  </a>
-</body>
-</html>
 
 <body>
   <header class="site-header">
@@ -55,7 +36,10 @@
     <section class="hero">
       <div class="container hero-content">
         <h1>Annasiriyah Islamic Center</h1>
-        <p>Portal informasi resmi Yayasan, Pendidikan, dan Pondok Pesantren.</p>
+        <div class="hero-subtitle-group">
+          <p class="hero-subtitle">Portal resmi Yayasan, SMP, PKBM, dan Pondok Pesantren Annasiriyah.</p>
+          <div class="hero-gold-line" aria-hidden="true"></div>
+        </div>
         <div class="hero-actions">
           <a class="btn-primary" href="#units">Lihat Profil Unit</a>
           <a class="btn-outline" href="#request">Ajukan Permohonan Informasi</a>
@@ -143,6 +127,23 @@
       </div>
     </div>
   </footer>
+
+  <!-- TOMBOL WHATSAPP -->
+  <a
+    href="https://wa.me/6285723461306?text=Assalamu%27alaikum%2C%20saya%20ingin%20mendapatkan%20informasi%20tentang%20ANNASIRIYAH%20ISLAMIC%20CENTER."
+    class="whatsapp-float"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Hubungi Annasiriyah melalui WhatsApp"
+  >
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 4C13 4 4 12.7 4 23.5c0 3.8 1.1 7.4 3.1 10.5L4 44l10.3-2.7A20.4 20.4 0 0 0 24 43c11 0 20-8.7 20-19.5S35 4 24 4Z"
+        fill="none" stroke="currentColor" stroke-width="2.8"/>
+      <path d="M17 14c-1.5 0-3 2-3 4.2 0 5.3 7.1 13.1 13.4 14.4 2.5.5 5.3-1.4 5.5-3.4.1-.8-4.6-3.2-5.3-3.1-.7.1-1.8 2-2.5 2-1.3 0-6.2-4.4-6.2-5.7 0-.6 1.7-1.8 1.6-2.5-.1-.7-2.7-5.9-3.5-5.9Z"
+        fill="currentColor"/>
+    </svg>
+    <span>Hubungi Kami</span>
+  </a>
 
   <script type="module">
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, m => ({
