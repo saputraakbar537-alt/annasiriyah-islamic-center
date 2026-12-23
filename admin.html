@@ -1605,6 +1605,10 @@ async function saveProgram(event) {
   // ==============================
 
   $("editor").addEventListener("submit", async event => {
+      if (event.target.id === "program-form") {
+    await saveProgram(event);
+    return;
+  }
     event.preventDefault();
 
     if (busy) return;
