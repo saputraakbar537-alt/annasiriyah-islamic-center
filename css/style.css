@@ -1,4 +1,3 @@
-
 /* =====================================
    ANNASIRIYAH ISLAMIC CENTER
    MODERN ISLAMIC EMERALD DESIGN
@@ -17,6 +16,8 @@
   --border: #e2e8e3;
   --danger: #b42318;
   --shadow: 0 12px 35px rgba(18,60,50,.07);
+  --font-serif: "Times New Roman", Times, Georgia, serif;
+  --font-heading: "Libre Baskerville", "Times New Roman", Times, serif;
 }
 
 * {
@@ -31,10 +32,14 @@ html {
 }
 
 body {
-  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--font-serif);
   background: var(--bg);
   color: var(--text);
   line-height: 1.7;
+}
+
+h1, h2, h3, .hero-title {
+  font-family: var(--font-heading);
 }
 
 a {
@@ -71,11 +76,12 @@ a {
 }
 
 .nav-container {
+  position: relative;
   min-height: 82px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 25px;
+  gap: 20px;
 }
 
 .brand {
@@ -136,18 +142,45 @@ a {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
 }
 
 .main-nav a {
-  font-size: 13px;
+  font-size: 18px !important;
   font-weight: 600;
-  color: #46554c;
+  color: #123c32 !important;
+  text-decoration: none;
+  white-space: nowrap;
   transition: .25s;
 }
 
-.main-nav a:hover {
-  color: var(--emerald-light);
+.main-nav a:hover,
+.main-nav a:focus-visible {
+  color: #0d2b24 !important;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  margin: 0 auto;
+  background: var(--emerald);
 }
 
 .admin-link {
@@ -231,6 +264,33 @@ a {
   color: var(--gold);
 }
 
+.hero-subtitle {
+  display: inline-block;
+  font-family: var(--font-serif);
+  margin: 0;
+}
+
+.hero-gold-line {
+  width: 370px;
+  max-width: 100%;
+  height: 3px;
+  margin: 16px 0 28px;
+  background: linear-gradient(
+    90deg,
+    #d4af37 0%,
+    #f2d679 58%,
+    rgba(212, 175, 55, 0) 100%
+  );
+  clip-path: polygon(
+    0% 50%,
+    1.5% 0%,
+    62% 18%,
+    100% 50%,
+    62% 82%,
+    1.5% 100%
+  );
+}
+
 .hero-content > p {
   max-width: 590px;
   color: #dce8df;
@@ -252,6 +312,8 @@ a {
   font-size: 13px;
   font-weight: 700;
   transition: .25s;
+  border: 0;
+  cursor: pointer;
 }
 
 .btn-primary {
@@ -267,6 +329,7 @@ a {
 .btn-outline {
   border: 1px solid rgba(255,255,255,.5);
   color: white;
+  background: transparent;
 }
 
 .btn-outline:hover {
@@ -462,6 +525,158 @@ a {
   margin-bottom: 15px;
 }
 
+/* SPMB 2026/2027 */
+
+.spmb-section {
+  background: var(--white);
+}
+
+.spmb-banner {
+  background: linear-gradient(120deg, #0e3028, #174b3b 70%, #24664e);
+  color: var(--white);
+  border-radius: 14px;
+  padding: 36px;
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+}
+
+.spmb-banner .badge {
+  display: inline-block;
+  background: rgba(214,189,123,.2);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+
+.spmb-banner h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  margin-bottom: 10px;
+}
+
+.spmb-banner p {
+  color: #dce8df;
+  max-width: 720px;
+}
+
+.spmb-units-note {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--gold-light);
+}
+
+.spmb-waves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.spmb-waves > div {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.spmb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
+.spmb-section .card,
+.spmb-steps {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 26px;
+}
+
+.spmb-section h3 {
+  color: var(--emerald);
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+
+.spmb-section ul,
+.spmb-steps ol {
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.spmb-steps {
+  margin-bottom: 28px;
+}
+
+.spmb-form {
+  display: grid;
+  gap: 20px;
+}
+
+.spmb-form fieldset {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  background: var(--white);
+  display: grid;
+  gap: 14px;
+}
+
+.spmb-form legend {
+  padding: 0 8px;
+  font-weight: 700;
+  color: var(--emerald);
+  font-size: 14px;
+}
+
+.spmb-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.spmb-form input,
+.spmb-form select,
+.spmb-form textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fbfcfb;
+}
+
+.spmb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn-wa {
+  display: inline-flex;
+  align-items: center;
+  padding: 13px 20px;
+  border-radius: 7px;
+  background: #075e54;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.btn-wa:hover {
+  background: #064c44;
+}
+
 /* LOADING AND EMPTY STATES */
 
 .loading-state {
@@ -653,27 +868,35 @@ a {
   font-weight: 700;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE & HAMBURGER MENU */
 
 @media (max-width: 950px) {
-  .nav-container {
-    flex-wrap: wrap;
-    padding: 14px 0;
+  .nav-toggle {
+    display: flex;
   }
 
   .main-nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    padding: 8px 0;
-    gap: 20px;
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    z-index: 999;
   }
 
-  .main-nav a {
-    white-space: nowrap;
+  .main-nav.is-open {
+    display: flex;
   }
 
-  .data-grid {
+  .data-grid,
+  .spmb-grid {
     grid-template-columns: repeat(2, minmax(0,1fr));
   }
 }
@@ -699,14 +922,6 @@ a {
   .admin-link {
     font-size: 11px;
     padding: 9px 12px;
-  }
-
-  .main-nav {
-    gap: 17px;
-  }
-
-  .main-nav a {
-    font-size: 12px;
   }
 
   .hero {
@@ -746,7 +961,8 @@ a {
   }
 
   .about-grid,
-  .request-grid {
+  .request-grid,
+  .spmb-grid {
     grid-template-columns: 1fr;
     gap: 25px;
   }
@@ -755,7 +971,8 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .about-highlight {
+  .about-highlight,
+  .spmb-banner {
     padding: 27px;
   }
 
@@ -788,7 +1005,8 @@ a {
 
   .site-header,
   .hero,
-  .site-footer {
+  .site-footer,
+  .nav-toggle {
     position: static;
     background: white;
     color: black;
@@ -798,7 +1016,8 @@ a {
   .main-nav,
   .admin-link,
   .hero-actions,
-  .retry-button {
+  .retry-button,
+  .nav-toggle {
     display: none;
   }
 
@@ -854,66 +1073,4 @@ a {
   .whatsapp-float span {
     display: none;
   }
-}
-:root {
-  --font-serif: "Times New Roman", Times, Georgia, serif;
-  --font-heading: "Libre Baskerville", "Times New Roman", Times, serif;
-}
-
-body, p, li, span, div {
-  font-family: var(--font-serif);
-}
-:root {
-  --font-serif: "Times New Roman", Times, Georgia, serif;
-  --font-heading: "Libre Baskerville", "Times New Roman", Times, serif;
-}
-
-.hero-subtitle {
-  display: inline-block;
-  font-family: var(--font-serif);
-  margin: 0;
-}
-
-.hero-gold-line {
-  width: 370px;
-  max-width: 100%;
-  height: 3px;
-  margin: 16px 0 28px;
-  background: linear-gradient(
-    90deg,
-    #d4af37 0%,
-    #f2d679 58%,
-    rgba(212, 175, 55, 0) 100%
-  );
-  clip-path: polygon(
-    0% 50%,
-    1.5% 0%,
-    62% 18%,
-    100% 50%,
-    62% 82%,
-    1.5% 100%
-  );
-}
-h1, h2, h3, .hero-title {
-  font-family: var(--font-heading);
-}
-.main-nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.main-nav a {
-  font-size: 18px;!important;
-  font-weight: 600;
-  color: #123c32;!important;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.main-nav a:hover,
-.main-nav a:focus-visible {
-  color: #0d2b24;
-  text-decoration: underline;
-  text-underline-offset: 6px;
 }
