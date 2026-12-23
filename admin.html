@@ -1190,6 +1190,99 @@ async function loadOrganizationDiagram() {
     activeNode = null;
   };
 }
+  
+  // ==============================
+  // MANAJEMEN PROGRAM
+  // ==============================
+
+  async function loadPrograms() {
+    $("editor").hidden = true;
+    $("list").innerHTML = "Memuat data program...";
+
+    const { data: programs, error } = await supabase
+      .from("programs")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (current !== "programs") return;
+
+    if (error) {
+      $("list").innerHTML = "";
+      return say("Gagal memuat program: " + error.message, true);
+    }
+
+    const { data: targets, error: targetError } = await supabase
+      .from("program_targets")
+      .select(`
+        program_id,
+        organization_units(name),
+        program_categories(name)
+      `);
+
+    if (targetError) {
+      $("list").innerHTML = "";
+      return say("Gagal memuat kategori program: " + targetError.message, true);
+    }
+
+    rows = programs || [];
+
+    $("list").innerHTML = `
+      <div class="box">
+        <h2 style="color:#123c32">Manajemen Program</h2>
+        <p class="muted">
+          Kelola program unggulan AIC, SMP, PKBM, dan Pesantren.
+        </p>
+        <p>Jumlah program: <strong>${rows.length}</strong></p>
+        <button type="button" class="retry-button"
+          id="program-add">
+          + Tambah Program
+        </button>
+      </div>
+
+      ${rows.length ? rows.map(program => {
+        const related = (targets || []).filter(
+          item => item.program_id === program.id
+        );
+
+        return `
+          <div class="data-card">
+            <h3>${esc(program.title)}</h3>
+            <p>${esc(program.summary || "Belum ada ringkasan.")}</p>
+            <p><strong>Jenis:</strong> ${esc(program.program_type)}</p>
+            <p><strong>Unit dan kategori:</strong>
+              ${related.length
+                ? related.map(item =>
+                    esc(item.organization_units?.name || "") +
+                    (item.program_categories?.name
+                      ? " — " + esc(item.program_categories.name)
+                      : "")
+                  ).join("<br>")
+                : "Belum diatur"}
+            </p>
+            <p><strong>Status:</strong>
+              <span class="status-pill">
+                ${program.is_published ? "Terbit" : "Draf"}
+              </span>
+            </p>
+            <div class="actions">
+              <button type="button" class="retry-button"
+                data-action="program-edit"
+                data-id="${esc(program.id)}">
+                Edit
+              </button>
+              <button type="button" class="retry-button"
+                data-action="program-delete"
+                data-id="${esc(program.id)}">
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("") : "<p>Belum ada program yang dibuat.</p>"}
+    `;
+  }
+
   // ==============================
   // MENU DAN NAVIGASI
   // ==============================
