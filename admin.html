@@ -1629,6 +1629,17 @@ if (current === "leadership_profiles") {
   // ==============================
 
   $("list").addEventListener("click", async event => {
+      // Tombol tambah program
+  if (event.target.closest("#program-add")) {
+    drawProgramForm();
+    return;
+  }
+
+  // Tombol batal formulir program
+  if (event.target.closest("#program-cancel")) {
+    $("editor").hidden = true;
+    return;
+  }
     const button = event.target.closest("button[data-action]");
     if (!button || busy) return;
 
