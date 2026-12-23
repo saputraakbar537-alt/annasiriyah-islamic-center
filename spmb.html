@@ -1,1 +1,586 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <title>Pendaftaran SPMB | ANNASIRIYAH Islamic Center</title>
+
+  <style>
+    :root {
+      --emerald: #123c32;
+      --emerald-light: #245c49;
+      --emerald-soft: #eaf2ed;
+      --gold: #d6bd7b;
+      --bg: #f8f9f6;
+      --white: #ffffff;
+      --text: #24332c;
+      --muted: #64746b;
+      --border: #dce5df;
+      --danger: #b42318;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--emerald);
+      color: white;
+      padding: 28px 18px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+    }
+
+    header p {
+      margin: 0;
+      color: #e5eee8;
+      font-size: 14px;
+    }
+
+    .container {
+      width: min(760px, calc(100% - 28px));
+      margin: 28px auto 50px;
+    }
+
+    .intro, .form-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(18, 60, 50, .04);
+    }
+
+    h2 {
+      color: var(--emerald);
+      margin: 0 0 8px;
+      font-size: 21px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .section-title {
+      color: var(--emerald);
+      font-size: 17px;
+      font-weight: bold;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 9px;
+      margin: 22px 0 16px;
+    }
+
+    .field { margin-bottom: 15px; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .required { color: var(--danger); }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd7cf;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      background: white;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #b5d1c0;
+      border-color: var(--emerald-light);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .document-item {
+      background: #fbfcfa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .document-item p {
+      margin: 4px 0 9px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .document-item input { background: white; }
+
+    .tag {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 2px 9px;
+      font-size: 11px;
+      margin-left: 5px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: bold;
+    }
+
+    .tag.optional {
+      background: #f1f2f0;
+      color: #58635c;
+    }
+
+    .notice {
+      background: var(--emerald-soft);
+      border-left: 4px solid var(--emerald-light);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin: 15px 0;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      padding: 14px;
+      background: var(--emerald);
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--emerald-light); }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    #message {
+      display: none;
+      padding: 13px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    #message.success {
+      display: block;
+      background: #e7f5eb;
+      color: #176534;
+      border: 1px solid #b9dfc4;
+    }
+
+    #message.error {
+      display: block;
+      background: #fff0ef;
+      color: #a32018;
+      border: 1px solid #f1c5c1;
+    }
+
+    .loading {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .intro, .form-card { padding: 17px; }
+      header h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>ANNASIRIYAH ISLAMIC CENTER</h1>
+    <p>Formulir Penerimaan Peserta Didik dan Santri Baru</p>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <h2>Pendaftaran SPMB Online</h2>
+      <p class="muted">
+        Silakan lengkapi formulir pendaftaran dengan data yang benar.
+        Pilih unit pendidikan dan unggah dokumen sesuai persyaratan.
+      </p>
+    </section>
+
+    <section class="form-card">
+      <div id="message" role="status"></div>
+
+      <form id="spmbForm">
+        <div class="section-title">A. Pilihan Pendidikan</div>
+
+        <div class="field">
+          <label for="unit_code">Pilih Unit Pendidikan <span class="required">*</span></label>
+          <select id="unit_code" required>
+            <option value="">-- Pilih Unit Pendidikan --</option>
+            <option value="SMP">SMP ANNASIRIYAH</option>
+            <option value="PKBM">PKBM ANNASIRIYAH</option>
+            <option value="PESANTREN">PONDOK PESANTREN ANNASIRIYAH</option>
+          </select>
+        </div>
+
+        <div class="section-title">B. Data Calon Peserta Didik</div>
+
+        <div class="field">
+          <label for="full_name">Nama Lengkap <span class="required">*</span></label>
+          <input id="full_name" type="text" maxlength="150" required>
+        </div>
+
+        <div class="field">
+          <label for="gender">Jenis Kelamin <span class="required">*</span></label>
+          <select id="gender" required>
+            <option value="">-- Pilih --</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="birth_place">Tempat Lahir <span class="required">*</span></label>
+          <input id="birth_place" type="text" maxlength="100" required>
+        </div>
+
+        <div class="field">
+          <label for="birth_date">Tanggal Lahir <span class="required">*</span></label>
+          <input id="birth_date" type="date" required>
+        </div>
+
+        <div class="field">
+          <label for="nisn">NISN</label>
+          <input id="nisn" type="text" inputmode="numeric" maxlength="20">
+        </div>
+
+        <div class="field">
+          <label for="previous_school">Asal Sekolah</label>
+          <input id="previous_school" type="text" maxlength="200">
+        </div>
+
+        <div class="section-title">C. Data Orang Tua atau Wali</div>
+
+        <div class="field">
+          <label for="parent_name">Nama Orang Tua/Wali <span class="required">*</span></label>
+          <input id="parent_name" type="text" maxlength="150" required>
+        </div>
+
+        <div class="field">
+          <label for="parent_phone">Nomor WhatsApp Orang Tua/Wali <span class="required">*</span></label>
+          <input id="parent_phone" type="tel" maxlength="25" placeholder="Contoh: 081234567890" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email (Jika Ada)</label>
+          <input id="email" type="email" maxlength="150">
+        </div>
+
+        <div class="field">
+          <label for="address">Alamat Lengkap <span class="required">*</span></label>
+          <textarea id="address" maxlength="1000" required></textarea>
+        </div>
+
+        <div class="section-title">D. Persyaratan Dokumen</div>
+
+        <div class="notice">
+          Persyaratan dokumen ditampilkan sesuai pengaturan dari Admin.
+          Dokumen bertanda <span class="required">*</span> wajib diunggah.
+          Format yang diperbolehkan mengikuti ketentuan setiap dokumen.
+        </div>
+
+        <div id="requirements" class="loading">
+          Silakan pilih unit pendidikan terlebih dahulu.
+        </div>
+
+        <div class="notice">
+          Dokumen yang diunggah disimpan dalam penyimpanan privat.
+          Dokumen hanya dapat diakses oleh petugas Admin yang berwenang.
+          Pastikan file yang dipilih benar dan dapat dibaca.
+        </div>
+
+        <button type="submit" id="submitBtn">Kirim Pendaftaran</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    © ANNASIRIYAH ISLAMIC CENTER
+  </footer>
+
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
+
+    const form = document.getElementById("spmbForm");
+    const unitSelect = document.getElementById("unit_code");
+    const requirementsBox = document.getElementById("requirements");
+    const submitBtn = document.getElementById("submitBtn");
+    const messageBox = document.getElementById("message");
+
+    let currentRequirements = [];
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function showMessage(text, type) {
+      messageBox.className = type;
+      messageBox.textContent = text;
+      messageBox.style.display = "block";
+      messageBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function clearMessage() {
+      messageBox.className = "";
+      messageBox.textContent = "";
+      messageBox.style.display = "none";
+    }
+
+    async function loadRequirements(unitCode) {
+      currentRequirements = [];
+
+      if (!unitCode) {
+        requirementsBox.textContent = "Silakan pilih unit pendidikan terlebih dahulu.";
+        return;
+      }
+
+      requirementsBox.innerHTML = '<div class="loading">Memuat persyaratan dokumen...</div>';
+
+      const { data, error } = await supabase
+        .from("spmb_requirements")
+        .select("id, unit_code, document_name, is_active, is_required, sort_order, max_size_mb, allowed_mime_types")
+        .eq("unit_code", unitCode)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+
+      if (error) {
+        requirementsBox.textContent = "Persyaratan belum dapat dimuat. Silakan coba kembali.";
+        console.error("Gagal memuat persyaratan:", error);
+        return;
+      }
+
+      currentRequirements = data || [];
+
+      if (currentRequirements.length === 0) {
+        requirementsBox.textContent = "Belum ada persyaratan dokumen yang diaktifkan untuk unit ini. Silakan hubungi Admin.";
+        return;
+      }
+
+      requirementsBox.innerHTML = currentRequirements.map(item => {
+        const required = item.is_required === true;
+        const maxSize = Number(item.max_size_mb) || 5;
+        const types = Array.isArray(item.allowed_mime_types)
+          ? item.allowed_mime_types
+          : ["application/pdf", "image/jpeg", "image/png"];
+
+        const accept = types.map(escapeHTML).join(",");
+
+        return `
+          <div class="document-item">
+            <label for="document_${escapeHTML(item.id)}">
+              ${escapeHTML(item.document_name)}
+              ${required
+                ? '<span class="required">*</span><span class="tag">WAJIB</span>'
+                : '<span class="tag optional">OPSIONAL</span>'}
+            </label>
+            <p>Format: ${escapeHTML(types.join(", "))} | Maksimal ${maxSize} MB</p>
+            <input
+              type="file"
+              id="document_${escapeHTML(item.id)}"
+              data-requirement-id="${escapeHTML(item.id)}"
+              accept="${accept}"
+              ${required ? "required" : ""}
+            >
+          </div>
+        `;
+      }).join("");
+    }
+
+    unitSelect.addEventListener("change", async () => {
+      clearMessage();
+      await loadRequirements(unitSelect.value);
+    });
+
+    function getValue(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function validateDocuments() {
+      for (const requirement of currentRequirements) {
+        const input = document.getElementById(`document_${requirement.id}`);
+        if (!input) continue;
+
+        const file = input.files[0];
+
+        if (requirement.is_required && !file) {
+          throw new Error(`Dokumen ${requirement.document_name} wajib diunggah.`);
+        }
+
+        if (!file) continue;
+
+        const allowedTypes = Array.isArray(requirement.allowed_mime_types)
+          ? requirement.allowed_mime_types
+          : ["application/pdf", "image/jpeg", "image/png"];
+
+        if (!allowedTypes.includes(file.type)) {
+          throw new Error(`Format file ${requirement.document_name} tidak diperbolehkan.`);
+        }
+
+        const maxSize = (Number(requirement.max_size_mb) || 5) * 1024 * 1024;
+
+        if (file.size > maxSize) {
+          throw new Error(`Ukuran file ${requirement.document_name} melebihi batas.`);
+        }
+      }
+    }
+
+    function safeFileName(name) {
+      return name
+        .normalize("NFKD")
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .slice(-100) || "dokumen";
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      clearMessage();
+
+      if (!form.reportValidity()) return;
+
+      try {
+        validateDocuments();
+      } catch (error) {
+        showMessage(error.message, "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sedang mengirim pendaftaran...";
+
+      let applicationId = null;
+
+      try {
+        applicationId = crypto.randomUUID();
+
+        const application = {
+          id: applicationId,
+          unit_code: unitSelect.value,
+          full_name: getValue("full_name"),
+          gender: getValue("gender"),
+          birth_place: getValue("birth_place"),
+          birth_date: getValue("birth_date"),
+          nisn: getValue("nisn") || null,
+          parent_name: getValue("parent_name"),
+          parent_phone: getValue("parent_phone"),
+          email: getValue("email") || null,
+          address: getValue("address"),
+          previous_school: getValue("previous_school") || null
+        };
+
+        const { error: applicationError } = await supabase
+          .from("spmb_applications")
+          .insert(application);
+
+        if (applicationError) throw applicationError;
+
+        const uploadedDocuments = [];
+
+        for (const requirement of currentRequirements) {
+          const input = document.getElementById(`document_${requirement.id}`);
+          const file = input?.files?.[0];
+
+          if (!file) continue;
+
+          const filePath =
+            `${applicationId}/${requirement.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+
+          const { error: uploadError } = await supabase
+            .storage
+            .from("spmb-documents")
+            .upload(filePath, file, {
+              contentType: file.type,
+              upsert: false
+            });
+
+          if (uploadError) {
+            throw new Error(`Gagal mengunggah ${requirement.document_name}: ${uploadError.message}`);
+          }
+
+          uploadedDocuments.push({
+            application_id: applicationId,
+            requirement_id: requirement.id,
+            file_path: filePath,
+            original_filename: file.name,
+            mime_type: file.type,
+            size_bytes: file.size
+          });
+        }
+
+        if (uploadedDocuments.length > 0) {
+          const { error: documentError } = await supabase
+            .from("spmb_documents")
+            .insert(uploadedDocuments);
+
+          if (documentError) {
+            throw new Error("Data dokumen belum berhasil disimpan. Silakan hubungi Admin dengan menyebutkan nomor pendaftaran: " + applicationId);
+          }
+        }
+
+        form.reset();
+        currentRequirements = [];
+        requirementsBox.textContent = "Silakan pilih unit pendidikan terlebih dahulu.";
+
+        showMessage(
+          "Alhamdulillah! Pendaftaran berhasil dikirim. Simpan nomor pendaftaran berikut untuk keperluan konfirmasi: " + applicationId,
+          "success"
+        );
+
+      } catch (error) {
+        console.error("Kesalahan pendaftaran:", error);
+
+        let detail = error.message || "Terjadi kesalahan saat mengirim pendaftaran.";
+
+        if (applicationId) {
+          detail += " Nomor pendaftaran: " + applicationId + ". Jika dokumen sudah terunggah, hubungi Admin untuk pemeriksaan.";
+        }
+
+        showMessage(detail, "error");
+
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Kirim Pendaftaran";
+      }
+    });
+  </script>
+</body>
+</html>
+
