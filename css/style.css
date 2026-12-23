@@ -855,3 +855,15 @@ a {
     display: none;
   }
 }
+:root {
+  --font-serif: "Times New Roman", Times, Georgia, serif;
+  --font-heading: "Libre Baskerville", "Times New Roman", Times, serif;
+}
+
+body, p, li, span, div {
+  font-family: var(--font-serif);
+}
+
+h1, h2, h3, .hero-title {
+  font-family: var(--font-heading);
+}
