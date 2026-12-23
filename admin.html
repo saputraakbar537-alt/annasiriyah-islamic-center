@@ -1199,7 +1199,7 @@ async function loadOrganizationDiagram() {
         ${program ? "Edit Program" : "Tambah Program Baru"}
       </h2>
 
-      <form id="program-form">
+      <div id="program-form">
         <label>Nama Program</label>
         <input name="title" required
           value="${esc(program?.title || "")}"
@@ -1605,9 +1605,10 @@ async function saveProgram(event) {
   // ==============================
 
   $("editor").addEventListener("submit", async event => {
-      if (event.target.id === "program-form") {
-    await saveProgram(event);
-    return;
+      if (current === "programs") {
+  await saveProgram(event);
+  return;
+}
   }
     event.preventDefault();
 
