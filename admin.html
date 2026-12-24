@@ -264,7 +264,7 @@ const ORG_UNITS = {
 
     $("list").innerHTML = rows.length
       ? rows.map(row =>
-        `<div class="data-card">
+        `<div class="data-card unit-card">
           ${table.fields.map(([key, label]) =>
             `<p><strong>${esc(label)}:</strong> ${esc(row[key])}</p>`
           ).join("")}
@@ -1351,7 +1351,17 @@ async function loadOrganizationUnits() {
       ${units?.length ? units.map(unit => `
         <div class="data-card">
   ${unit.logo_url ? `
+    ${unit.logo_url ? `
+  <div class="unit-logo-wrap">
     <img src="${esc(unit.logo_url)}"
+      alt="Logo ${esc(unit.name)}"
+      class="unit-logo-image">
+  </div>
+` : `
+  <div class="unit-logo-empty">
+    <span>LOGO</span>
+  </div>
+`}
       alt="Logo ${esc(unit.name)}"
       style="
         width:90px;
