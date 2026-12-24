@@ -1431,7 +1431,217 @@ async function loadOrganizationUnits() {
     </div>
   `;
 }
+// =====================================
+// GALERI KEGIATAN UNIT
+// =====================================
 
+async function loadUnitGallery() {
+  $("editor").hidden = false;
+  $("list").innerHTML = "<p>Memuat galeri kegiatan...</p>";
+
+  const { data: photos, error } = await supabase
+    .from("unit_gallery")
+    .select(`
+      id,
+      unit_id,
+      image_url,
+      title,
+      caption,
+      activity_date,
+      sort_order,
+      is_published,
+      organization_units(name)
+    `)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("list").innerHTML = "";
+    return say("Gagal memuat galeri: " + error.message, true);
+  }
+
+  $("list").innerHTML = `
+    <button type="button" class="retry-button"
+      data-action="gallery-add">
+      + Tambah Foto Kegiatan
+    </button>
+
+    ${photos?.length ? photos.map(photo => `
+      <div class="data-card">
+        <img src="${esc(photo.image_url)}"
+          alt="${esc(photo.title || "Foto kegiatan")}"
+          style="width:100%;max-width:260px;height:170px;object-fit:cover;border-radius:12px;">
+
+        <h3>${esc(photo.title || "Tanpa judul")}</h3>
+        <p>Unit: ${esc(photo.organization_units?.name || "-")}</p>
+        <p>${esc(photo.caption || "-")}</p>
+        <p>Tanggal: ${esc(photo.activity_date || "-")}</p>
+        <p>Status: ${photo.is_published ? "Ditampilkan" : "Disembunyikan"}</p>
+
+        <div class="actions">
+          <button type="button" class="retry-button"
+            data-action="gallery-edit"
+            data-id="${esc(photo.id)}">Edit</button>
+
+          <button type="button" class="retry-button"
+            data-action="gallery-delete"
+            data-id="${esc(photo.id)}">Hapus</button>
+        </div>
+      </div>
+    `).join("") : "<p>Belum ada foto kegiatan.</p>"}
+  `;
+}
+  // =====================================
+// FORM TAMBAH FOTO GALERI
+// =====================================
+
+async function drawUnitGalleryForm(photo = null) {// =====================================
+// SIMPAN FOTO GALERI UNIT
+// =====================================
+
+async function saveUnitGallery(form) {
+  const formData = new FormData(form);
+  const photoFile = formData.get("gallery_photo");
+
+  const values = {
+    unit_id: formData.get("unit_id"),
+    title: String(formData.get("title") || "").trim(),
+    caption: String(formData.get("caption") || "").trim(),
+    activity_date: formData.get("activity_date") || null,
+    sort_order: Number(formData.get("sort_order") || 0),
+    is_published: formData.has("is_published")
+  };
+
+  let uploadedPath = null;
+
+  if (photoFile && photoFile.size > 0) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(photoFile.type)) {
+      return say("Foto harus JPG, PNG, atau WebP.", true);
+    }
+
+    if (photoFile.size > 5 * 1024 * 1024) {
+      return say("Ukuran foto maksimal 5 MB.", true);
+    }
+
+    const extension = photoFile.type === "image/png" ? "png"
+      : photoFile.type === "image/webp" ? "webp" : "jpg";
+
+    uploadedPath = "unit-gallery/" + crypto.randomUUID() + "." + extension;
+
+    const { error: uploadError } = await supabase.storage
+      .from("website-media")
+      .upload(uploadedPath, photoFile, {
+        contentType: photoFile.type,
+        upsert: false
+      });
+
+    if (uploadError) {
+      return say("Gagal mengunggah foto: " + uploadError.message, true);
+    }
+
+    const { data: publicData } = supabase.storage
+      .from("website-media")
+      .getPublicUrl(uploadedPath);
+
+    values.image_url = publicData.publicUrl;
+  }
+
+  const query = editingId
+    ? supabase.from("unit_gallery").update(values).eq("id", editingId)
+    : supabase.from("unit_gallery").insert(values);
+
+  const { error } = await query;
+
+  if (error) {
+    if (uploadedPath) {
+      await supabase.storage.from("website-media").remove([uploadedPath]);
+    }
+
+    return say("Gagal menyimpan galeri: " + error.message, true);
+  }
+
+  say("Foto galeri berhasil disimpan.");
+  editingId = null;
+  $("editor").hidden = true;
+  await loadUnitGallery();
+}
+  const { data: units, error } = await supabase
+    .from("organization_units")
+    .select("id, name")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    return say("Gagal memuat pilihan unit: " + error.message, true);
+  }
+
+  editingId = photo?.id || null;
+
+  $("editor").hidden = false;
+
+  $("editor").innerHTML = `
+    <h2>${photo ? "Edit Foto Kegiatan" : "Tambah Foto Kegiatan"}</h2>
+
+    <label>Pilih Unit
+      <select name="unit_id" required>
+        <option value="">-- Pilih Unit --</option>
+        ${(units || []).map(unit => `
+          <option value="${esc(unit.id)}"
+            ${photo?.unit_id === unit.id ? "selected" : ""}>
+            ${esc(unit.name)}
+          </option>
+        `).join("")}
+      </select>
+    </label>
+
+    <label>Foto Kegiatan (JPG, PNG, WebP)
+      <input type="file" name="gallery_photo"
+        accept="image/jpeg,image/png,image/webp"
+        ${photo ? "" : "required"}>
+    </label>
+
+    ${photo?.image_url ? `
+      <img src="${esc(photo.image_url)}"
+        alt="Foto saat ini"
+        style="width:150px;height:110px;object-fit:cover;border-radius:10px;">
+    ` : ""}
+
+    <label>Judul Kegiatan
+      <input type="text" name="title"
+        value="${esc(photo?.title || "")}"
+        placeholder="Contoh: Kegiatan Belajar Santri">
+    </label>
+
+    <label>Keterangan
+      <textarea name="caption" rows="3"
+        placeholder="Tuliskan keterangan kegiatan">${esc(photo?.caption || "")}</textarea>
+    </label>
+
+    <label>Tanggal Kegiatan
+      <input type="date" name="activity_date"
+        value="${esc(photo?.activity_date || "")}">
+    </label>
+
+    <label>Urutan Tampil
+      <input type="number" name="sort_order"
+        value="${esc(photo?.sort_order ?? 0)}">
+    </label>
+
+    <label class="check">
+      <input type="checkbox" name="is_published"
+        ${photo ? (photo.is_published ? "checked" : "") : "checked"}>
+      Tampilkan di website
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="retry-button">
+        ${photo ? "Simpan Perubahan" : "Simpan Foto"}
+      </button>
+
+      <button type="button" class="retry-button"
+        data-action="cancel">Batal</button>
+    </div>
+  `;
+}
 // FORM EDIT UNIT ORGANISASI
 function drawUnitForm(unit) {
   $("editor").hidden = false;
@@ -1901,6 +2111,10 @@ $("editor").addEventListener("click", async event => {
         await saveApplication(event.target);
         return;
       }
+      if (current === "unit_gallery") {
+  await saveUnitGallery(event.target);
+  return;
+}
 if (current === "leadership_profiles") {
   await saveLeadership(event.target);
   return;
@@ -2097,6 +2311,58 @@ if (busy) {
 }
 
     const { action, id } = button.dataset;
+    // =====================================
+// AKSI GALERI UNIT
+// =====================================
+
+if (action === "gallery-add") {
+  await drawUnitGalleryForm();
+  $("editor").scrollIntoView({ behavior: "smooth" });
+  return;
+}
+
+if (action === "gallery-edit") {
+  const { data: photo, error } = await supabase
+    .from("unit_gallery")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    return say("Gagal mengambil foto: " + error.message, true);
+  }
+
+  await drawUnitGalleryForm(photo);
+  $("editor").scrollIntoView({ behavior: "smooth" });
+  return;
+}if (action === "gallery-delete") {
+  const confirmed = confirm("Yakin ingin menghapus foto kegiatan ini?");
+
+  if (!confirmed) return;
+
+  const { data: photo, error: findError } = await supabase
+    .from("unit_gallery")
+    .select("id, image_url")
+    .eq("id", id)
+    .single();
+
+  if (findError) {
+    return say("Gagal mengambil data foto: " + findError.message, true);
+  }
+
+  const { error } = await supabase
+    .from("unit_gallery")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    return say("Gagal menghapus foto: " + error.message, true);
+  }
+
+  say("Foto galeri berhasil dihapus.");
+  await loadUnitGallery();
+  return;
+}
     // EDIT UNIT ORGANISASI
 if (action === "unit-edit") {
   const { data: unit, error } = await supabase
