@@ -11,7 +11,28 @@ export async function loadUnits() {
   if (error) throw error;
   return data ?? [];
 }
+// =====================================
+// PENGATURAN LATAR BELAKANG BERANDA
+// =====================================
 
+export async function loadHomepageSettings() {
+  const { data, error } = await supabase
+    .from("website_settings")
+    .select("setting_key, setting_value")
+    .in("setting_key", [
+      "homepage_hero_background",
+      "homepage_hero_overlay"
+    ]);
+
+  if (error) throw error;
+
+  return Object.fromEntries(
+    (data || []).map(item => [
+      item.setting_key,
+      item.setting_value
+    ])
+  );
+}
 
 export async function loadStaff() {
   const { data, error } = await supabase
