@@ -1431,6 +1431,7 @@ async function loadOrganizationUnits() {
     </div>
   `;
 }
+
 // FORM EDIT UNIT ORGANISASI
 function drawUnitForm(unit) {
   $("editor").hidden = false;
@@ -1448,37 +1449,73 @@ function drawUnitForm(unit) {
 
     <label>Jenis Unit</label>
     <input name="unit_type" required value="${esc(unit.unit_type || "")}">
-<label>Logo Unit (JPG, PNG, WebP)
-  <input type="file"
-    name="unit_logo"
-    accept="image/jpeg,image/png,image/webp">
-</label>
 
-${unit.logo_url ? `
-  <p>Logo saat ini:</p>
-  <img src="${esc(unit.logo_url)}"
-    alt="Logo unit"
-    style="width:120px;height:120px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:8px">
-` : ""}
+    <hr>
+
+    <h3>Identitas dan Logo Unit</h3>
+
+    <label>Logo Unit (JPG, PNG, WebP)</label>
+    <input type="file" name="unit_logo"
+      accept="image/jpeg,image/png,image/webp">
+
+    ${unit.logo_url ? `
+      <p>Logo saat ini:</p>
+      <img src="${esc(unit.logo_url)}"
+        alt="Logo unit"
+        style="width:120px;height:120px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:8px">
+    ` : ""}
+
+    <hr>
+
+    <h3>Foto Banner Unit</h3>
+
+    <label>Upload Foto Banner (JPG, PNG, WebP)</label>
+    <input type="file" name="unit_banner"
+      accept="image/jpeg,image/png,image/webp">
+
+    ${unit.banner_url ? `
+      <p>Banner saat ini:</p>
+      <img src="${esc(unit.banner_url)}"
+        alt="Banner unit"
+        style="width:100%;max-width:600px;height:180px;object-fit:cover;border-radius:12px;">
+    ` : "<p>Belum ada foto banner.</p>"}
+
+    <label>Judul Banner</label>
+    <input name="banner_title"
+      value="${esc(unit.banner_title || "")}"
+      placeholder="Contoh: Selamat Datang di SMP ANNASIRIYAH">
+
+    <label>Keterangan Banner</label>
+    <textarea name="banner_caption" rows="3"
+      placeholder="Tuliskan keterangan singkat banner">${esc(unit.banner_caption || "")}</textarea>
+
+    <hr>
+
+    <h3>Profil Unit</h3>
+
     <label>Deskripsi</label>
     <textarea name="description">${esc(unit.description || "")}</textarea>
-<label>Sejarah Unit</label>
-<textarea name="history" rows="5">${esc(unit.history || "")}</textarea>
 
-<label>Visi</label>
-<textarea name="vision" rows="3">${esc(unit.vision || "")}</textarea>
+    <label>Sejarah Unit</label>
+    <textarea name="history" rows="5">${esc(unit.history || "")}</textarea>
 
-<label>Misi</label>
-<textarea name="mission" rows="5">${esc(unit.mission || "")}</textarea>
+    <label>Visi</label>
+    <textarea name="vision" rows="3">${esc(unit.vision || "")}</textarea>
 
-<label>Nama Kepala Unit</label>
-<input name="head_name"
-  value="${esc(unit.head_name || "")}"
-  placeholder="Nama kepala unit">
+    <label>Misi</label>
+    <textarea name="mission" rows="5">${esc(unit.mission || "")}</textarea>
 
-<label>Fasilitas</label>
-<textarea name="facilities" rows="4"
-  placeholder="Contoh: Ruang kelas, perpustakaan, masjid">${esc(unit.facilities || "")}</textarea>
+    <label>Nama Kepala Unit</label>
+    <input name="head_name"
+      value="${esc(unit.head_name || "")}"
+      placeholder="Nama kepala unit">
+
+    <label>Fasilitas</label>
+    <textarea name="facilities" rows="4"
+      placeholder="Contoh: Ruang kelas, perpustakaan, masjid">${esc(unit.facilities || "")}</textarea>
+
+    <hr>
+
     <label>Urutan</label>
     <input name="sort_order" type="number"
       value="${Number(unit.sort_order || 0)}">
@@ -1503,6 +1540,7 @@ ${unit.logo_url ? `
 
   $("editor").scrollIntoView({ behavior: "smooth" });
 }
+
   async function loadPrograms() {
     $("editor").hidden = true;
     $("list").innerHTML = "Memuat data program...";
