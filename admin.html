@@ -1784,14 +1784,51 @@ if (current === "leadership_profiles") {
 }// SIMPAN UNIT ORGANISASI
 if (current === "organization_units") {
   const formData = new FormData(event.target);
+const logoFile = formData.get("unit_logo");
+let uploadedLogoUrl = null;
 
+if (logoFile && logoFile.size > 0) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(logoFile.type)) {
+    return say("Logo harus JPG, PNG, atau WebP.", true);
+  }
+
+  if (logoFile.size > 5 * 1024 * 1024) {
+    return say("Ukuran logo maksimal 5 MB.", true);
+  }
+
+  const extension = logoFile.type === "image/png"
+    ? "png"
+    : logoFile.type === "image/webp"
+      ? "webp"
+      : "jpg";
+
+  const logoPath = "unit-logos/" + crypto.randomUUID() + "." + extension;
+
+  const { error: uploadError } = await supabase.storage
+    .from("website-media")
+    .upload(logoPath, logoFile, {
+      contentType: logoFile.type,
+      upsert: false
+    });
+
+  if (uploadError) {
+    return say("Gagal mengunggah logo: " + uploadError.message, true);
+  }
+
+  const { data: publicData } = supabase.storage
+    .from("website-media")
+    .getPublicUrl(logoPath);
+
+  uploadedLogoUrl = publicData.publicUrl;
+}
   const values = {
     code: String(formData.get("code") || "").trim().toUpperCase(),
     name: String(formData.get("name") || "").trim(),
     unit_type: String(formData.get("unit_type") || "").trim(),
     description: String(formData.get("description") || "").trim(),
     sort_order: Number(formData.get("sort_order") || 0),
-    is_active: formData.has("is_active")
+    is_active: formData.has("is_active"),
+...(uploadedLogoUrl ? { logo_url: uploadedLogoUrl } : {})
   };
 
   if (!values.code || !values.name || !values.unit_type) {
@@ -1912,6 +1949,11 @@ if (action === "unit-add") {
     <input name="name" required placeholder="Nama unit">
 
     <label>Jenis Unit</label>
+    <label>Logo Unit (JPG, PNG, WebP)
+  <input type="file"
+    name="unit_logo"
+    accept="image/jpeg,image/png,image/webp">
+</label>
     <input name="unit_type" required placeholder="Contoh: PENDIDIKAN">
 
     <label>Deskripsi</label>
