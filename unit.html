@@ -95,7 +95,24 @@
       }
 
       document.title = data.name + " | Annasiriyah Islamic Center";
+// Memuat galeri kegiatan berdasarkan unit
+const { data: gallery, error: galleryError } = await supabase
+  .from("unit_gallery")
+  .select(`
+    id,
+    image_url,
+    title,
+    caption,
+    activity_date
+  `)
+  .eq("unit_id", id)
+  .eq("is_published", true)
+  .order("sort_order", { ascending: true })
+  .order("created_at", { ascending: false });
 
+if (galleryError) {
+  console.error("Gagal memuat galeri:", galleryError);
+}
       
       detail.innerHTML = `
         ${data.banner_url ? `
@@ -169,20 +186,38 @@
           </div>
         ` : ""}
 
-        ${data.head_name ? `
-          <div style="margin-top:30px;line-height:1.8;">
-            <h2>Kepala Unit</h2>
-            <p>${esc(data.head_name)}</p>
-          </div>
-        ` : ""}
+        ${gallery?.length ? `
+  <section class="unit-gallery-section">
+    <div class="section-heading">
+      <span class="section-label">DOKUMENTASI KEGIATAN</span>
+      <h2>Galeri Kegiatan</h2>
+      <p>Dokumentasi aktivitas dan kegiatan ${esc(data.name)}.</p>
+    </div>
 
-        ${data.facilities ? `
-          <div style="margin-top:30px;line-height:1.8;">
-            <h2>Fasilitas</h2>
-            <p style="white-space:pre-line;">${esc(data.facilities)}</p>
+    <div class="unit-gallery-grid">
+      ${gallery.map(item => `
+        <article class="unit-gallery-card">
+          <img
+            src="${esc(item.image_url)}"
+            alt="${esc(item.title || "Foto kegiatan")}"
+            loading="lazy">
+
+          <div class="unit-gallery-info">
+            <h3>${esc(item.title || "Kegiatan Annasiriyah")}</h3>
+            ${item.caption ? `<p>${esc(item.caption)}</p>` : ""}
+            ${item.activity_date ? `
+              <small>${new Date(item.activity_date + "T00:00:00").toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+              })}</small>
+            ` : ""}
           </div>
-        ` : ""}
-      `;
+        </article>
+      `).join("")}
+    </div>
+  </section>
+` : ""}
     }
 
     loadUnit();
