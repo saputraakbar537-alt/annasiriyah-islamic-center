@@ -122,7 +122,16 @@
     "'": "&#39;"
   }[char]));
 
-  const UNITS = {
+  // Daftar unit untuk SPMB yang sudah berjalan
+const UNITS = {
+  SMP: "SMP ANNASIRIYAH",
+  PKBM: "PKBM ANNASIRIYAH",
+  PESANTREN: "Pondok Pesantren ANNASIRIYAH"
+};
+
+// Daftar seluruh unit organisasi AIC
+const ORG_UNITS = {
+  YAYASAN: "YAYASAN ANNASIRIYAH",
   AIC: "ANNASIRIYAH ISLAMIC CENTER",
   SMP: "SMP ANNASIRIYAH",
   PKBM: "PKBM ANNASIRIYAH",
@@ -1316,6 +1325,34 @@ async function saveProgram(event) {
 </button>
     </div>
   `).join("");
+}// MEMUAT DATA UNIT ORGANISASI
+async function loadOrganizationUnits() {
+  $("editor").hidden = true;
+  $("list").innerHTML = "<p>Memuat data unit...</p>";
+
+  const { data: units, error } = await supabase
+    .from("organization_units")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    return say("Gagal memuat data unit: " + error.message, true);
+  }
+
+  if (!units || units.length === 0) {
+    $("list").innerHTML = "<p>Belum ada data unit organisasi.</p>";
+    return;
+  }
+
+  $("list").innerHTML = units.map(unit => `
+    <div class="admin-card">
+      <h3>${esc(unit.name)}</h3>
+      <p>Kode: ${esc(unit.code || "-")}</p>
+      <p>Jenis: ${esc(unit.unit_type || "-")}</p>
+      <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
+      <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
+    </div>
+  `).join("");
 }
   async function loadPrograms() {
     $("editor").hidden = true;
@@ -1425,7 +1462,7 @@ async function saveProgram(event) {
       { key: "organization_editor", label: "Editor Struktur Organisasi" },
       { key: "programs", label: "Manajemen Program" },
       { key: "program_archives", label: "Arsip Program" },
-    ];
+      { key: "organization_units", label: "Manajemen Unit" }, ];
     $("tabs").innerHTML = menu.map(item => `
       <button class="retry-button" data-tab="${item.key}"
         ${item.key === name ? 'style="background:#8a6f2f"' : ""}>
@@ -1457,12 +1494,18 @@ async function saveProgram(event) {
   loadPrograms();
   return;
 }
-    if (name === "program_archives") {
+   if (name === "program_archives") {
   loadProgramArchives();
   return;
 }
-    drawForm();
-    load();
+
+if (name === "organization_units") {
+  loadOrganizationUnits();
+  return;
+}
+
+drawForm();
+load();
   }
 
   // ==============================
