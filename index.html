@@ -279,7 +279,7 @@
     if (app) {
       renderList("units-list", app.loadUnits,
         u => `
-  <article class="data-card">
+  <article class="data-card unit-card">
     ${u.logo_url ? `
       <img src="${esc(u.logo_url)}"
         alt="Logo ${esc(u.name)}"
