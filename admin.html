@@ -1304,6 +1304,15 @@ async function saveProgram(event) {
       <h3>${esc(program.title)}</h3>
       <p>${esc(program.summary || "Tidak ada deskripsi.")}</p>
       <small>Status: Diarsipkan</small>
+
+<br><br>
+
+<button type="button"
+  class="retry-button"
+  data-action="program-restore"
+  data-id="${esc(program.id)}">
+  Pulihkan Program
+</button>
     </div>
   `).join("");
 }
