@@ -64,7 +64,18 @@
 
       const { data, error } = await supabase
         .from("organization_units")
-        .select("id, name, description, logo_url, unit_type")
+        .select(`
+  id,
+  name,
+  description,
+  logo_url,
+  unit_type,
+  history,
+  vision,
+  mission,
+  head_name,
+  facilities
+`)
         .eq("id", id)
         .eq("is_active", true)
         .maybeSingle();
@@ -83,26 +94,60 @@
       document.title = data.name + " | Annasiriyah Islamic Center";
 
       detail.innerHTML = `
-        ${data.logo_url ? `
-          <img src="${esc(data.logo_url)}"
-            alt="Logo ${esc(data.name)}"
-            style="width:150px;height:150px;object-fit:contain;display:block;margin:0 auto 20px;">
-        ` : ""}
+  ${data.logo_url ? `
+    <img src="${esc(data.logo_url)}"
+      alt="Logo ${esc(data.name)}"
+      style="width:150px;height:150px;object-fit:contain;display:block;margin:0 auto 20px;">
+  ` : ""}
 
-        <h1 style="text-align:center;color:#123c32;">
-          ${esc(data.name)}
-        </h1>
+  <h1 style="text-align:center;color:#123c32;">
+    ${esc(data.name)}
+  </h1>
 
-        <p style="text-align:center;color:#9b7b36;">
-          ${esc(data.unit_type || "Unit Pendidikan")}
-        </p>
+  <p style="text-align:center;color:#9b7b36;">
+    ${esc(data.unit_type || "Unit Pendidikan")}
+  </p>
 
-        <div style="margin-top:25px;line-height:1.8;">
-          ${esc(data.description || "Informasi profil unit belum tersedia.")}
-        </div>
-      `;
-    }
+  <div style="margin-top:25px;line-height:1.8;">
+    <h2>Profil Singkat</h2>
+    <p>${esc(data.description || "Informasi profil belum tersedia.")}</p>
+  </div>
 
+  ${data.history ? `
+    <div style="margin-top:30px;line-height:1.8;">
+      <h2>Sejarah Unit</h2>
+      <p style="white-space:pre-line;">${esc(data.history)}</p>
+    </div>
+  ` : ""}
+
+  ${data.vision ? `
+    <div style="margin-top:30px;line-height:1.8;">
+      <h2>Visi</h2>
+      <p style="white-space:pre-line;">${esc(data.vision)}</p>
+    </div>
+  ` : ""}
+
+  ${data.mission ? `
+    <div style="margin-top:30px;line-height:1.8;">
+      <h2>Misi</h2>
+      <p style="white-space:pre-line;">${esc(data.mission)}</p>
+    </div>
+  ` : ""}
+
+  ${data.head_name ? `
+    <div style="margin-top:30px;line-height:1.8;">
+      <h2>Kepala Unit</h2>
+      <p>${esc(data.head_name)}</p>
+    </div>
+  ` : ""}
+
+  ${data.facilities ? `
+    <div style="margin-top:30px;line-height:1.8;">
+      <h2>Fasilitas</h2>
+      <p style="white-space:pre-line;">${esc(data.facilities)}</p>
+    </div>
+  ` : ""}
+`;
     loadUnit();
   </script>
 
