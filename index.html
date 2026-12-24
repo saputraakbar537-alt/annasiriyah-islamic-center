@@ -267,6 +267,29 @@
     }
 
     if (app) {
+   // MEMUAT FOTO LATAR BERANDA
+      try {
+        const settings = await app.loadHomepageSettings();
+
+        const hero = document.querySelector(".hero");
+
+        if (hero && settings.homepage_hero_background) {
+          const overlay = Number(settings.homepage_hero_overlay || 0.55);
+
+          hero.style.backgroundImage = `
+            linear-gradient(
+              rgba(10, 35, 28, ${overlay}),
+              rgba(10, 35, 28, ${overlay})
+            ),
+            url("${settings.homepage_hero_background}")
+          `;
+
+          hero.style.backgroundSize = "cover";
+          hero.style.backgroundPosition = "center";
+        }
+      } catch (err) {
+        console.error("Gagal memuat latar Beranda:", err);
+      }
       renderList("units-list", app.loadUnits,
         u => `
   <a href="unit.html?id=${encodeURIComponent(u.id)}"
