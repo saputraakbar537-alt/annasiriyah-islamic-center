@@ -1640,9 +1640,6 @@ async function saveUnitGallery(form) {
   $("editor").hidden = true;
   await loadUnitGallery();
 }
-
-async function saveUnitGallery(form) {
-  console.log("FUNGSI SIMPAN GALERI TERPANGGIL");
   const formData = new FormData(form);
   const photoFile = formData.get("gallery_photo");
 
