@@ -141,7 +141,7 @@
 <main class="container">
   <p id="status" role="status"></p>
 
-  <form id="login" class="box">
+  <form id="login" class="box" method="post">
     <h2>Masuk Administrator</h2>
     <label>Email
       <input type="email" name="email" autocomplete="username" required>
@@ -1489,80 +1489,6 @@ async function loadUnitGallery() {
         </div>
       </div>
     `).join("") : "<p>Belum ada foto kegiatan.</p>"}
-  `;
-}
-
-async function drawUnitGalleryForm(photo = null) {
-  const { data: units, error } = await supabase
-    .from("organization_units")
-    .select("id, name")
-    .order("sort_order", { ascending: true });
-
-  if (error) {
-    return say("Gagal memuat pilihan unit: " + error.message, true);
-  }
-
-  editingId = photo?.id || null;
-  $("editor").hidden = false;
-
-  $("editor").innerHTML = `
-    <h2>${photo ? "Edit Foto Kegiatan" : "Tambah Foto Kegiatan"}</h2>
-
-    <label>Pilih Unit
-      <select name="unit_id" required>
-        <option value="">-- Pilih Unit --</option>
-        ${(units || []).map(unit => `
-          <option value="${esc(unit.id)}"
-            ${photo?.unit_id === unit.id ? "selected" : ""}>
-            ${esc(unit.name)}
-          </option>
-        `).join("")}
-      </select>
-    </label>
-
-    <label>Foto Kegiatan
-      <input type="file" name="gallery_photo"
-        accept="image/jpeg,image/png,image/webp"
-        ${photo ? "" : "required"}>
-    </label>
-
-    ${photo?.image_url ? `
-      <img src="${esc(photo.image_url)}"
-        alt="Foto saat ini"
-        style="width:150px;height:110px;object-fit:cover;border-radius:10px;">
-    ` : ""}
-
-    <label>Judul Kegiatan
-      <input name="title" value="${esc(photo?.title || "")}">
-    </label>
-
-    <label>Keterangan
-      <textarea name="caption" rows="3">${esc(photo?.caption || "")}</textarea>
-    </label>
-
-    <label>Tanggal Kegiatan
-      <input type="date" name="activity_date"
-        value="${esc(photo?.activity_date || "")}">
-    </label>
-
-    <label>Urutan Tampil
-      <input type="number" name="sort_order"
-        value="${esc(photo?.sort_order ?? 0)}">
-    </label>
-
-    <label class="check">
-      <input type="checkbox" name="is_published"
-        ${photo ? (photo.is_published ? "checked" : "") : "checked"}>
-      Tampilkan di website
-    </label>
-
-    <div class="actions">
-      <button type="submit" class="retry-button">
-        ${photo ? "Simpan Perubahan" : "Simpan Foto"}
-      </button>
-      <button type="button" class="retry-button"
-        data-action="cancel">Batal</button>
-    </div>
   `;
 }
 
