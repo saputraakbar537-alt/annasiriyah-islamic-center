@@ -1325,8 +1325,38 @@ async function saveProgram(event) {
 </button>
     </div>
   `).join("");
-}// MEMUAT DATA UNIT ORGANISASI
-async function loadOrganizationUnits()
+// MEMUAT DATA UNIT ORGANISASI
+async function loadOrganizationUnits() {
+  $("editor").hidden = true;
+  $("list").innerHTML = "<p>Memuat data unit...</p>";
+
+  const { data: units, error } = await supabase
+    .from("organization_units")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    return say("Gagal memuat data unit: " + error.message, true);
+  }
+
+  $("list").innerHTML = `
+    <button type="button" class="retry-button"
+      data-action="unit-add">
+      + Tambah Unit
+    </button>
+
+    <div id="organization-unit-list">
+      ${units?.length ? units.map(unit => `
+        <div class="data-card">
+          <h3>${esc(unit.name)}</h3>
+          <p>Kode: ${esc(unit.code || "-")}</p>
+          <p>Jenis: ${esc(unit.unit_type || "-")}</p>
+          <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
+          <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
+        </div>
+      `).join("") : "<p>Belum ada data unit organisasi.</p>"}
+    </div>
+  `;
 }
   async function loadPrograms() {
     $("editor").hidden = true;
@@ -1626,25 +1656,37 @@ load();
     const button = event.target.closest("button[data-tab]");
     if (button) openTab(button.dataset.tab);
   });
+// ==============================
+// KLIK FORM
+// ==============================
 
-  // ==============================
-  // KLIK FORM
-  // ==============================
+$("editor").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
 
-    if (action === "back-applicants") {
-      $("editor").hidden = true;
-      await loadApplications();
-    }
+  const { action, path, filename } = button.dataset;
 
-    if (action === "download-document") {
-      await downloadDocument(path, filename);
-    }
+  if (action === "cancel") {
+    $("editor").hidden = true;
+    return;
+  }
 
-    if (action === "download-all-pdf") {
-      await downloadAllPDF();
-    }
-  });
+  if (action === "back-applicants") {
+    $("editor").hidden = true;
+    await loadApplications();
+    return;
+  }
 
+  if (action === "download-document") {
+    await downloadDocument(path, filename);
+    return;
+  }
+
+  if (action === "download-all-pdf") {
+    await downloadAllPDF();
+    return;
+  }
+});
   // ==============================
   // SIMPAN FORM
   // ==============================
