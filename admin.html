@@ -1327,8 +1327,48 @@ async function saveProgram(event) {
     `).join("");
 }
 // MEMUAT DATA UNIT ORGANISASI
-async function loadOrganizationUnits() {// FORM EDIT UNIT ORGANISASI
-async function drawUnitForm(unit) {
+// MEMUAT DATA UNIT ORGANISASI
+async function loadOrganizationUnits() {
+  $("editor").hidden = true;
+  $("list").innerHTML = "<p>Memuat data unit...</p>";
+
+  const { data: units, error } = await supabase
+    .from("organization_units")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    return say("Gagal memuat data unit: " + error.message, true);
+  }
+
+  $("list").innerHTML = `
+    <button type="button" class="retry-button"
+      data-action="unit-add">
+      + Tambah Unit
+    </button>
+
+    <div id="organization-unit-list">
+      ${units?.length ? units.map(unit => `
+        <div class="data-card">
+          <h3>${esc(unit.name)}</h3>
+          <p>Kode: ${esc(unit.code || "-")}</p>
+          <p>Jenis: ${esc(unit.unit_type || "-")}</p>
+          <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
+          <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
+          <br><br>
+          <button type="button" class="retry-button"
+            data-action="unit-edit"
+            data-id="${esc(unit.id)}">
+            Edit Unit
+          </button>
+        </div>
+      `).join("") : "<p>Belum ada data unit organisasi.</p>"}
+    </div>
+  `;
+}
+
+// FORM EDIT UNIT ORGANISASI
+function drawUnitForm(unit) {
   $("editor").hidden = false;
 
   $("editor").innerHTML = `
@@ -1365,51 +1405,12 @@ async function drawUnitForm(unit) {
     </button>
 
     <button type="button" class="retry-button"
-      id="unit-cancel">
+      data-action="cancel">
       Batal
     </button>
   `;
 
   $("editor").scrollIntoView({ behavior: "smooth" });
-}
-  $("editor").hidden = true;
-  $("list").innerHTML = "<p>Memuat data unit...</p>";
-
-  const { data: units, error } = await supabase
-    .from("organization_units")
-    .select("*")
-    .order("sort_order", { ascending: true });
-
-  if (error) {
-    return say("Gagal memuat data unit: " + error.message, true);
-  }
-
-  $("list").innerHTML = `
-    <button type="button" class="retry-button"
-      data-action="unit-add">
-      + Tambah Unit
-    </button>
-
-    <div id="organization-unit-list">
-      ${units?.length ? units.map(unit => `
-        <div class="data-card">
-          <h3>${esc(unit.name)}</h3>
-          <p>Kode: ${esc(unit.code || "-")}</p>
-          <p>Jenis: ${esc(unit.unit_type || "-")}</p>
-          <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
-          <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
-
-<br><br>
-
-<button type="button" class="retry-button"
-  data-action="unit-edit"
-  data-id="${esc(unit.id)}">
-  Edit Unit
-</button>
-        </div>
-      `).join("") : "<p>Belum ada data unit organisasi.</p>"}
-    </div>
-  `;
 }
   async function loadPrograms() {
     $("editor").hidden = true;
@@ -1871,9 +1872,8 @@ if (busy) {
 }
 
     const { action, id } = button.dataset;
-    // TAMBAH UNIT ORGANISASI
-if (action === "unit-add") {
-  if (action === "unit-edit") {
+    // EDIT UNIT ORGANISASI
+if (action === "unit-edit") {
   const { data: unit, error } = await supabase
     .from("organization_units")
     .select("*")
@@ -1884,8 +1884,11 @@ if (action === "unit-add") {
     return say("Gagal mengambil data unit: " + error.message, true);
   }
 
-  await drawUnitForm(unit);
+  drawUnitForm(unit);
   return;
+}
+    // TAMBAH UNIT ORGANISASI
+if (action === "unit-add") {
 }
   $("editor").hidden = false;
 
