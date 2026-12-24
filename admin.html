@@ -1350,8 +1350,24 @@ async function loadOrganizationUnits() {
     <div id="organization-unit-list">
       ${units?.length ? units.map(unit => `
         <div class="data-card">
-          <h3>${esc(unit.name)}</h3>
-          <p>Kode: ${esc(unit.code || "-")}</p>
+  ${unit.logo_url ? `
+    <img src="${esc(unit.logo_url)}"
+      alt="Logo ${esc(unit.name)}"
+      style="
+        width:90px;
+        height:90px;
+        object-fit:contain;
+        padding:8px;
+        border:1px solid #ddd;
+        border-radius:10px;
+        margin-bottom:10px;
+      ">
+  ` : `
+    <p class="muted">Belum ada logo unit.</p>
+  `}
+
+  <h3>${esc(unit.name)}</h3>
+  <p>Kode: ${esc(unit.code || "-")}</p>
           <p>Jenis: ${esc(unit.unit_type || "-")}</p>
           <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
           <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
