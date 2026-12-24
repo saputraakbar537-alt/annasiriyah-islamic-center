@@ -61,3 +61,22 @@ export async function loadLeadership() {
   if (error) throw error;
   return data ?? [];
 }
+
+export async function loadPrograms() {
+  const { data, error } = await supabase
+    .from("programs")
+    .select(`
+      id,
+      title,
+      summary,
+      program_type,
+      sort_order
+    `)
+    .eq("is_published", true)
+    .or("is_archived.is.null,is_archived.eq.false")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
