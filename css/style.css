@@ -483,13 +483,15 @@ a {
 
 .data-card h3 {
   color: var(--emerald);
-  font-size: 18px;
-  margin-bottom: 10px;
+  font-size: 17px;
+  margin: 12px 0;
 }
 
 .data-card p {
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.5;
+  margin: 6px 0;
   overflow-wrap: anywhere;
 }
 
@@ -1148,12 +1150,26 @@ a {
 .unit-card {
   position: relative;
   overflow: visible;
-  border-radius: 20px;
-  transition: transform .35s ease, box-shadow .35s ease;
-  background: linear-gradient(145deg, #ffffff, #f7faf7);
-  box-shadow: 0 7px 20px rgba(18, 60, 50, .12);
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.98),
+    rgba(234,242,237,0.92)
+  );
+  border: 1px solid rgba(18,60,50,0.10);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow:
+    0 8px 24px rgba(18,60,50,0.07),
+    0 2px 6px rgba(18,60,50,0.04);
+  transition: all 0.3s ease;
 }
 
+.unit-card:hover {
+  box-shadow:
+    0 14px 32px rgba(18,60,50,0.12),
+    0 4px 10px rgba(18,60,50,0.05);
+  transform: translateY(-2px);
+}
 .unit-card:hover {
   transform: translateY(-8px);
   box-shadow: 0 16px 32px rgba(18, 60, 50, .20);
