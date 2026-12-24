@@ -33,6 +33,7 @@
         <nav class="main-nav" id="mainNav">
           <a href="#about">Beranda</a>
           <a href="#units">Profil Unit</a>
+          <a href="#programs">Program Unggulan</a>
           <a href="#staff">Direktori</a>
           <a href="#leadership">Struktur Kepemimpinan</a>
           <a href="#announcements">Pengumuman</a>
@@ -112,6 +113,23 @@
     </section>
 
 <!-- STRUKTUR KEPEMIMPINAN AIC -->
+    
+<!-- PROGRAM UNGGULAN -->
+<section id="programs" class="section programs-section">
+  <div class="container">
+    <div class="section-heading">
+      <span class="section-label">PROGRAM KAMI</span>
+      <h2>Program Unggulan</h2>
+      <p>Berbagai program pendidikan dan pengembangan Annasiriyah Islamic Center.</p>
+    </div>
+
+    <div id="programs-list" class="data-grid">
+      <div class="loading-state">Memuat program unggulan...</div>
+    </div>
+  </div>
+</section>
+<!-- AKHIR PROGRAM UNGGULAN -->
+
 <section id="leadership" class="section leadership-section">
   <div class="container">
     <div class="section-heading">
@@ -248,7 +266,8 @@
   "units-list",
   "staff-list",
   "announcements-list",
-  "leadership-list"
+  "leadership-list",
+  "programs-list"
 ];
     const form = document.getElementById("info-request-form");
     const statusEl = document.getElementById("form-status");
@@ -340,11 +359,23 @@
       </div>
     </article>
   `,
-  "Belum ada data pimpinan yang ditampilkan.");
+  
       renderList("announcements-list", app.loadAnnouncements,
         a => `<article class="data-card"><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></article>`,
         "Belum ada pengumuman terbit.");
+
+      // PROGRAM UNGGULAN
+      renderList("programs-list", app.loadPrograms,
+        p => `
+          <article class="data-card">
+            <h3>${esc(p.title)}</h3>
+            <p>${esc(p.summary || "Informasi program segera tersedia.")}</p>
+            <p><strong>Jenis:</strong> ${esc(p.program_type || "Program Unggulan")}</p>
+          </article>
+        `,
+        "Belum ada program unggulan yang diterbitkan.");
     }
+
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
