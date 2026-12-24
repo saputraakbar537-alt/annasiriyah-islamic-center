@@ -1270,3 +1270,86 @@ height: 110px;
     transition: none;
   }
 }
+/* =================================
+   GALERI KEGIATAN UNIT
+================================= */
+
+.unit-gallery-section {
+  margin-top: 55px;
+  padding-top: 35px;
+  border-top: 1px solid rgba(18, 60, 50, 0.12);
+}
+
+.unit-gallery-section .section-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.unit-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.unit-gallery-card {
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff, #edf4ef);
+  border: 1px solid rgba(18, 60, 50, 0.12);
+  box-shadow: 0 8px 25px rgba(18, 60, 50, 0.09);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.unit-gallery-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 16px 35px rgba(18, 60, 50, 0.17);
+}
+
+.unit-gallery-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  transition: transform .5s ease;
+}
+
+.unit-gallery-card:hover img {
+  transform: scale(1.06);
+}
+
+.unit-gallery-info {
+  padding: 18px;
+}
+
+.unit-gallery-info h3 {
+  color: #123c32;
+  margin: 0 0 9px;
+  font-size: 17px;
+}
+
+.unit-gallery-info p {
+  color: #65736b;
+  line-height: 1.7;
+  margin: 0 0 10px;
+}
+
+.unit-gallery-info small {
+  color: #9b7b36;
+}
+
+@media (max-width: 768px) {
+  .unit-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .unit-gallery-card img {
+    height: 170px;
+  }
+}
+
+@media (max-width: 480px) {
+  .unit-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
