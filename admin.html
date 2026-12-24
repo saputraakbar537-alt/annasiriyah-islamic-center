@@ -1863,7 +1863,12 @@ if (current === "leadership_profiles") {
   return;
 }// SIMPAN UNIT ORGANISASI
 if (current === "organization_units") {
-  const formData = new FormData(event.target);
+ 
+const formData = new FormData(event.target);
+
+// ===============================
+// UPLOAD LOGO UNIT
+// ===============================
 const logoFile = formData.get("unit_logo");
 let uploadedLogoUrl = null;
 
@@ -1876,11 +1881,8 @@ if (logoFile && logoFile.size > 0) {
     return say("Ukuran logo maksimal 5 MB.", true);
   }
 
-  const extension = logoFile.type === "image/png"
-    ? "png"
-    : logoFile.type === "image/webp"
-      ? "webp"
-      : "jpg";
+  const extension = logoFile.type === "image/png" ? "png"
+    : logoFile.type === "image/webp" ? "webp" : "jpg";
 
   const logoPath = "unit-logos/" + crypto.randomUUID() + "." + extension;
 
@@ -1901,21 +1903,66 @@ if (logoFile && logoFile.size > 0) {
 
   uploadedLogoUrl = publicData.publicUrl;
 }
-  
-  const values = {
-    code: String(formData.get("code") || "").trim().toUpperCase(),
-    name: String(formData.get("name") || "").trim(),
-    unit_type: String(formData.get("unit_type") || "").trim(),
-    description: String(formData.get("description") || "").trim(),
-    history: String(formData.get("history") || "").trim(),
-    vision: String(formData.get("vision") || "").trim(),
-    mission: String(formData.get("mission") || "").trim(),
-    head_name: String(formData.get("head_name") || "").trim(),
-    facilities: String(formData.get("facilities") || "").trim(),
-    sort_order: Number(formData.get("sort_order") || 0),
-    is_active: formData.has("is_active"),
-    ...(uploadedLogoUrl ? { logo_url: uploadedLogoUrl } : {})
-  };
+
+// ===============================
+// UPLOAD FOTO BANNER
+// ===============================
+const bannerFile = formData.get("unit_banner");
+let uploadedBannerUrl = null;
+
+if (bannerFile && bannerFile.size > 0) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(bannerFile.type)) {
+    return say("Banner harus JPG, PNG, atau WebP.", true);
+  }
+
+  if (bannerFile.size > 5 * 1024 * 1024) {
+    return say("Ukuran banner maksimal 5 MB.", true);
+  }
+
+  const extension = bannerFile.type === "image/png" ? "png"
+    : bannerFile.type === "image/webp" ? "webp" : "jpg";
+
+  const bannerPath = "unit-banners/" + crypto.randomUUID() + "." + extension;
+
+  const { error: uploadError } = await supabase.storage
+    .from("website-media")
+    .upload(bannerPath, bannerFile, {
+      contentType: bannerFile.type,
+      upsert: false
+    });
+
+  if (uploadError) {
+    return say("Gagal mengunggah banner: " + uploadError.message, true);
+  }
+
+  const { data: publicData } = supabase.storage
+    .from("website-media")
+    .getPublicUrl(bannerPath);
+
+  uploadedBannerUrl = publicData.publicUrl;
+}
+
+// ===============================
+// DATA UNIT
+// ===============================
+const values = {
+  code: String(formData.get("code") || "").trim().toUpperCase(),
+  name: String(formData.get("name") || "").trim(),
+  unit_type: String(formData.get("unit_type") || "").trim(),
+  description: String(formData.get("description") || "").trim(),
+  history: String(formData.get("history") || "").trim(),
+  vision: String(formData.get("vision") || "").trim(),
+  mission: String(formData.get("mission") || "").trim(),
+  head_name: String(formData.get("head_name") || "").trim(),
+  facilities: String(formData.get("facilities") || "").trim(),
+  banner_title: String(formData.get("banner_title") || "").trim(),
+  banner_caption: String(formData.get("banner_caption") || "").trim(),
+  sort_order: Number(formData.get("sort_order") || 0),
+  is_active: formData.has("is_active"),
+  ...(uploadedLogoUrl ? { logo_url: uploadedLogoUrl } : {}),
+  ...(uploadedBannerUrl ? { banner_url: uploadedBannerUrl } : {})
+};
+
 
 
   if (!values.code || !values.name || !values.unit_type) {
