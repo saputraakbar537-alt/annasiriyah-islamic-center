@@ -1462,7 +1462,23 @@ ${unit.logo_url ? `
 ` : ""}
     <label>Deskripsi</label>
     <textarea name="description">${esc(unit.description || "")}</textarea>
+<label>Sejarah Unit</label>
+<textarea name="history" rows="5">${esc(unit.history || "")}</textarea>
 
+<label>Visi</label>
+<textarea name="vision" rows="3">${esc(unit.vision || "")}</textarea>
+
+<label>Misi</label>
+<textarea name="mission" rows="5">${esc(unit.mission || "")}</textarea>
+
+<label>Nama Kepala Unit</label>
+<input name="head_name"
+  value="${esc(unit.head_name || "")}"
+  placeholder="Nama kepala unit">
+
+<label>Fasilitas</label>
+<textarea name="facilities" rows="4"
+  placeholder="Contoh: Ruang kelas, perpustakaan, masjid">${esc(unit.facilities || "")}</textarea>
     <label>Urutan</label>
     <input name="sort_order" type="number"
       value="${Number(unit.sort_order || 0)}">
@@ -1885,15 +1901,22 @@ if (logoFile && logoFile.size > 0) {
 
   uploadedLogoUrl = publicData.publicUrl;
 }
+  
   const values = {
     code: String(formData.get("code") || "").trim().toUpperCase(),
     name: String(formData.get("name") || "").trim(),
     unit_type: String(formData.get("unit_type") || "").trim(),
     description: String(formData.get("description") || "").trim(),
+    history: String(formData.get("history") || "").trim(),
+    vision: String(formData.get("vision") || "").trim(),
+    mission: String(formData.get("mission") || "").trim(),
+    head_name: String(formData.get("head_name") || "").trim(),
+    facilities: String(formData.get("facilities") || "").trim(),
     sort_order: Number(formData.get("sort_order") || 0),
     is_active: formData.has("is_active"),
-...(uploadedLogoUrl ? { logo_url: uploadedLogoUrl } : {})
+    ...(uploadedLogoUrl ? { logo_url: uploadedLogoUrl } : {})
   };
+
 
   if (!values.code || !values.name || !values.unit_type) {
     return say("Kode, nama, dan jenis unit wajib diisi.", true);
@@ -2020,8 +2043,25 @@ if (action === "unit-add") {
 </label>
     <input name="unit_type" required placeholder="Contoh: PENDIDIKAN">
 
-    <label>Deskripsi</label>
-    <textarea name="description"></textarea>
+    
+    <label>Deskripsi Singkat</label>
+<textarea name="description" placeholder="Deskripsi singkat unit"></textarea>
+
+<label>Sejarah Unit</label>
+<textarea name="history" rows="5" placeholder="Sejarah berdirinya unit"></textarea>
+
+<label>Visi</label>
+<textarea name="vision" rows="3" placeholder="Visi unit"></textarea>
+
+<label>Misi</label>
+<textarea name="mission" rows="5" placeholder="Misi unit"></textarea>
+
+<label>Nama Kepala Unit</label>
+<input name="head_name" placeholder="Nama kepala unit">
+
+<label>Fasilitas</label>
+<textarea name="facilities" rows="4" placeholder="Contoh: Ruang kelas, perpustakaan, masjid"></textarea>
+
 
     <label>Urutan</label>
     <input name="sort_order" type="number" value="0">
