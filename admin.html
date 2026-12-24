@@ -1384,7 +1384,18 @@ function drawUnitForm(unit) {
 
     <label>Jenis Unit</label>
     <input name="unit_type" required value="${esc(unit.unit_type || "")}">
+<label>Logo Unit (JPG, PNG, WebP)
+  <input type="file"
+    name="unit_logo"
+    accept="image/jpeg,image/png,image/webp">
+</label>
 
+${unit.logo_url ? `
+  <p>Logo saat ini:</p>
+  <img src="${esc(unit.logo_url)}"
+    alt="Logo unit"
+    style="width:120px;height:120px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:8px">
+` : ""}
     <label>Deskripsi</label>
     <textarea name="description">${esc(unit.description || "")}</textarea>
 
