@@ -1326,49 +1326,7 @@ async function saveProgram(event) {
     </div>
   `).join("");
 }// MEMUAT DATA UNIT ORGANISASI
-async function loadOrganizationUnits() {
-  $("editor").hidden = true;
-  $("list").innerHTML = "<p>Memuat data unit...</p>";
-
-  const { data: units, error } = await supabase
-    .from("organization_units")
-    .select("*")
-    .order("sort_order", { ascending: true });
-
-  if (error) {
-    return say("Gagal memuat data unit: " + error.message, true);
-  }
-
-  if (!units || units.length === 0) {
-    $("list").innerHTML = "<p>Belum ada data unit organisasi.</p>";
-    return;
-  }
-$("list").innerHTML = `
-  <button type="button" class="retry-button"
-    data-action="unit-add">
-    + Tambah Unit
-  </button>
-
-  <div id="organization-unit-list">
-    ${units.map(unit => `
-      <div class="admin-card">
-        <h3>${esc(unit.name)}</h3>
-        <p>Kode: ${esc(unit.code || "-")}</p>
-        <p>Jenis: ${esc(unit.unit_type || "-")}</p>
-        <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
-        <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
-      </div>
-    `).join("")}
-  </div>
-`;
-    <div class="admin-card">
-      <h3>${esc(unit.name)}</h3>
-      <p>Kode: ${esc(unit.code || "-")}</p>
-      <p>Jenis: ${esc(unit.unit_type || "-")}</p>
-      <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
-      <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
-    </div>
-  `).join("");
+async function loadOrganizationUnits()
 }
   async function loadPrograms() {
     $("editor").hidden = true;
@@ -1673,48 +1631,6 @@ load();
   // KLIK FORM
   // ==============================
 
-  $("editor").addEventListener("click", async event => {
-    const button = event.target.closest("button[data-action]");
-    if (!button) return;
-
-    const { action, path, filename } = button.dataset;
-
-    if (action === "cancel") {
-  if (current === "leadership_profiles") {
-    drawLeadershipForm();
-  } else {
-    drawForm();
-  }
-}
-if (current === "organization_units") {
-  const formData = new FormData(event.target);
-
-  const values = {
-    code: String(formData.get("code") || "").trim().toUpperCase(),
-    name: String(formData.get("name") || "").trim(),
-    unit_type: String(formData.get("unit_type") || "").trim(),
-    description: String(formData.get("description") || "").trim(),
-    sort_order: Number(formData.get("sort_order") || 0),
-    is_active: formData.has("is_active")
-  };
-
-  if (!values.code || !values.name || !values.unit_type) {
-    return say("Kode, nama, dan jenis unit wajib diisi.", true);
-  }
-
-  const { error } = await supabase
-    .from("organization_units")
-    .insert(values);
-
-  if (error) {
-    return say("Gagal menyimpan unit: " + error.message, true);
-  }
-
-  say("Unit berhasil ditambahkan.");
-  $("editor").hidden = true;
-  await loadOrganizationUnits();
-  return;
-}
     if (action === "back-applicants") {
       $("editor").hidden = true;
       await loadApplications();
@@ -1757,6 +1673,35 @@ if (current === "organization_units") {
       }
 if (current === "leadership_profiles") {
   await saveLeadership(event.target);
+  return;
+}// SIMPAN UNIT ORGANISASI
+if (current === "organization_units") {
+  const formData = new FormData(event.target);
+
+  const values = {
+    code: String(formData.get("code") || "").trim().toUpperCase(),
+    name: String(formData.get("name") || "").trim(),
+    unit_type: String(formData.get("unit_type") || "").trim(),
+    description: String(formData.get("description") || "").trim(),
+    sort_order: Number(formData.get("sort_order") || 0),
+    is_active: formData.has("is_active")
+  };
+
+  if (!values.code || !values.name || !values.unit_type) {
+    return say("Kode, nama, dan jenis unit wajib diisi.", true);
+  }
+
+  const { error } = await supabase
+    .from("organization_units")
+    .insert(values);
+
+  if (error) {
+    return say("Gagal menyimpan unit: " + error.message, true);
+  }
+
+  say("Unit berhasil ditambahkan.");
+  $("editor").hidden = true;
+  await loadOrganizationUnits();
   return;
 }
       if (!TABLES[current]) return;
