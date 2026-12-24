@@ -1327,6 +1327,7 @@ async function saveProgram(event) {
     `).join("");
 }
 // MEMUAT DATA UNIT ORGANISASI
+
 // MEMUAT DATA UNIT ORGANISASI
 async function loadOrganizationUnits() {
   $("editor").hidden = true;
@@ -1340,6 +1341,49 @@ async function loadOrganizationUnits() {
   if (error) {
     return say("Gagal memuat data unit: " + error.message, true);
   }
+
+  $("list").innerHTML = `
+    <button type="button" class="retry-button"
+      data-action="unit-add">
+      + Tambah Unit
+    </button>
+
+    <div id="organization-unit-list">
+      ${units?.length ? units.map(unit => `
+        <div class="data-card unit-card">
+
+          ${unit.logo_url ? `
+            <div class="unit-logo-wrap">
+              <img
+                src="${esc(unit.logo_url)}"
+                alt="Logo ${esc(unit.name)}"
+                class="unit-logo-image">
+            </div>
+          ` : `
+            <div class="unit-logo-empty">
+              <span>LOGO</span>
+            </div>
+          `}
+
+          <h3>${esc(unit.name)}</h3>
+          <p>Kode: ${esc(unit.code || "-")}</p>
+          <p>Jenis: ${esc(unit.unit_type || "-")}</p>
+          <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
+          <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
+          <br><br>
+
+          <button type="button" class="retry-button"
+            data-action="unit-edit"
+            data-id="${esc(unit.id)}">
+            Edit Unit
+          </button>
+
+        </div>
+      `).join("") : "<p>Belum ada data unit organisasi.</p>"}
+    </div>
+  `;
+}
+
 
   $("list").innerHTML = `
     <button type="button" class="retry-button"
