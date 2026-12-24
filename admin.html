@@ -1361,7 +1361,7 @@ async function saveProgram(event) {
               <button type="button" class="retry-button"
                 data-action="program-delete"
                 data-id="${esc(program.id)}">
-                Hapus
+                Arsipkan
               </button>
             </div>
           </div>
@@ -1694,7 +1694,31 @@ if (action === "program-edit") {
   drawProgramForm(program);
   $("editor").scrollIntoView({ behavior: "smooth" });
   return;
-}
+}    // ARSIPKAN PROGRAM
+    if (action === "program-delete") {
+      const confirmed = confirm(
+        "Arsipkan program ini? Data dan riwayat pendaftarannya tetap tersimpan."
+      );
+
+      if (!confirmed) return;
+
+      const { error } = await supabase
+        .from("programs")
+        .update({
+          is_archived: true,
+          is_published: false,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", id);
+
+      if (error) {
+        return say("Gagal mengarsipkan program: " + error.message, true);
+      }
+
+      say("Program berhasil diarsipkan.");
+      await loadPrograms();
+      return;
+    }
     // EDIT KOTAK JABATAN ORGANISASI
     if (action === "organization-edit") {
       const { data: node, error: readError } = await supabase
