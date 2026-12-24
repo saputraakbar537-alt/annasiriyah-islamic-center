@@ -1150,18 +1150,32 @@ a {
 .unit-card {
   position: relative;
   overflow: visible;
+  isolation: isolate;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.9);
   background: linear-gradient(
     145deg,
-    rgba(255,255,255,0.98),
-    rgba(234,242,237,0.92)
+    #ffffff 0%,
+    #f1f7f2 55%,
+    #e3eee6 100%
   );
-  border: 1px solid rgba(18,60,50,0.10);
-  border-radius: 18px;
-  padding: 20px;
+  padding: 22px;
   box-shadow:
-    0 8px 24px rgba(18,60,50,0.07),
-    0 2px 6px rgba(18,60,50,0.04);
-  transition: all 0.3s ease;
+    0 3px 5px rgba(18,60,50,.04),
+    0 10px 18px rgba(18,60,50,.09),
+    0 20px 35px rgba(18,60,50,.12),
+    inset 0 1px 0 rgba(255,255,255,.95);
+  transform: translateY(0);
+  transition: transform .4s ease, box-shadow .4s ease;
+}
+
+.unit-card:hover {
+  transform: translateY(-12px) scale(1.015);
+  box-shadow:
+    0 8px 12px rgba(18,60,50,.06),
+    0 20px 30px rgba(18,60,50,.13),
+    0 35px 55px rgba(18,60,50,.18),
+    inset 0 1px 0 rgba(255,255,255,1);
 }
 
 .unit-card:hover {
@@ -1170,30 +1184,24 @@ a {
     0 4px 10px rgba(18,60,50,0.05);
   transform: translateY(-2px);
 }
-.unit-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 16px 32px rgba(18, 60, 50, .20);
+.unit-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,.65),
+    transparent 45%,
+    rgba(214,189,123,.08)
+  );
+  opacity: .7;
 }
 
-.unit-logo-wrap {
-  width: 110px;
-height: 110px;
-  margin: 12px auto 22px;
-  padding: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff, #eaf2ed);
-  border: 2px solid #d6bd7b;
-  box-shadow:
-    0 0 0 6px rgba(214, 189, 123, .16),
-    0 10px 22px rgba(18, 60, 50, .22),
-    inset 0 2px 7px rgba(255,255,255,.9);
-  animation: unitLogoFloat 3s ease-in-out infinite;
-  transition: transform .35s ease, box-shadow .35s ease;
+.unit-card:hover::before {
+  opacity: 1;
 }
-
 .unit-card:hover .unit-logo-wrap {
   transform: translateY(-5px) scale(1.04);
   box-shadow:
@@ -1220,7 +1228,22 @@ height: 110px;
   background: #eaf2ed;
   border: 2px dashed #d6bd7b;
 }
+@keyframes unitCardFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
 
+.units-section .unit-card {
+  animation: unitCardFloat 5s ease-in-out infinite;
+}
+
+.units-section .unit-card:hover {
+  animation-play-state: paused;
+}
 @keyframes unitLogoFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
