@@ -73,8 +73,11 @@
           history,
           vision,
           mission,
-          head_name,
-          facilities
+                    head_name,
+          facilities,
+          banner_url,
+          banner_title,
+          banner_caption
         `)
         .eq("id", id)
         .eq("is_active", true)
@@ -93,8 +96,40 @@
 
       document.title = data.name + " | Annasiriyah Islamic Center";
 
+      
       detail.innerHTML = `
+        ${data.banner_url ? `
+          <section style="
+            position:relative;
+            min-height:320px;
+            border-radius:18px;
+            overflow:hidden;
+            margin-bottom:35px;
+            background-image:linear-gradient(
+              90deg,
+              rgba(10,35,29,.82),
+              rgba(10,35,29,.18)
+            ),url('${esc(data.banner_url)}');
+            background-size:cover;
+            background-position:center;
+            display:flex;
+            align-items:center;
+            padding:35px;
+            color:white;
+          ">
+            <div style="max-width:650px;">
+              <h1 style="color:white;font-size:clamp(26px,4vw,42px);">
+                ${esc(data.banner_title || data.name)}
+              </h1>
+              <p style="line-height:1.8;font-size:16px;">
+                ${esc(data.banner_caption || "")}
+              </p>
+            </div>
+          </section>
+        ` : ""}
+
         ${data.logo_url ? `
+
           <img src="${esc(data.logo_url)}"
             alt="Logo ${esc(data.name)}"
             style="width:150px;height:150px;object-fit:contain;display:block;margin:0 auto 20px;">
