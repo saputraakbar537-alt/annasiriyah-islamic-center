@@ -1,15 +1,17 @@
 import { supabase } from "./supabase.js";
 
+
 export async function loadUnits() {
   const { data, error } = await supabase
-    .from("profiles_units")
-    .select("*")
-    .eq("is_published", true)
-    .order("name", { ascending: true });
+    .from("organization_units")
+    .select("id, code, name, unit_type, description, is_active, logo_url, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
 
   if (error) throw error;
   return data ?? [];
 }
+
 
 export async function loadStaff() {
   const { data, error } = await supabase
