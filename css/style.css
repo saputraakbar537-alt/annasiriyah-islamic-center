@@ -1176,8 +1176,8 @@ a {
 }
 
 .unit-logo-wrap {
-  width: 125px;
-  height: 125px;
+  width: 110px;
+height: 110px;
   margin: 12px auto 22px;
   padding: 9px;
   display: flex;
@@ -1195,10 +1195,10 @@ a {
 }
 
 .unit-card:hover .unit-logo-wrap {
-  transform: translateY(-9px) scale(1.06);
+  transform: translateY(-5px) scale(1.04);
   box-shadow:
-    0 0 0 9px rgba(214, 189, 123, .20),
-    0 18px 30px rgba(18, 60, 50, .25);
+    0 0 0 8px rgba(214,189,123,.18),
+    0 14px 26px rgba(18,60,50,.20);
 }
 
 .unit-logo-image {
@@ -1209,8 +1209,8 @@ a {
 }
 
 .unit-logo-empty {
-  width: 125px;
-  height: 125px;
+  width: 110px;
+height: 110px;
   margin: 12px auto 22px;
   border-radius: 50%;
   display: flex;
@@ -1225,7 +1225,18 @@ a {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
+@media (max-width: 650px) {
+  .unit-card {
+    padding: 18px;
+    border-radius: 16px;
+  }
 
+  .unit-logo-wrap,
+  .unit-logo-empty {
+    width: 100px;
+    height: 100px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .unit-logo-wrap {
     animation: none;
