@@ -1649,7 +1649,9 @@ function drawUnitForm(unit) {
       { key: "organization_editor", label: "Editor Struktur Organisasi" },
       { key: "programs", label: "Manajemen Program" },
       { key: "program_archives", label: "Arsip Program" },
-      { key: "organization_units", label: "Manajemen Unit" }, ];
+      { key: "organization_units", label: "Manajemen Unit" },
+{ key: "unit_gallery", label: "Galeri Unit" },
+];
     $("tabs").innerHTML = menu.map(item => `
       <button class="retry-button" data-tab="${item.key}"
         ${item.key === name ? 'style="background:#8a6f2f"' : ""}>
@@ -1690,7 +1692,10 @@ if (name === "organization_units") {
   loadOrganizationUnits();
   return
 }
-
+if (name === "unit_gallery") {
+  loadUnitGallery();
+  return;
+}
 drawForm();
 load();
   }
