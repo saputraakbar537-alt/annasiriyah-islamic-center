@@ -269,7 +269,9 @@
     if (app) {
       renderList("units-list", app.loadUnits,
         u => `
-  <article class="data-card unit-card">
+  <a href="unit.html?id=${encodeURIComponent(u.id)}"
+   class="data-card unit-card"
+   style="text-decoration:none;color:inherit;display:block;">
     ${u.logo_url ? `
       <img src="${esc(u.logo_url)}"
         alt="Logo ${esc(u.name)}"
@@ -288,7 +290,7 @@
 
     <h3>${esc(u.name)}</h3>
     <p>${esc(u.description || "")}</p>
-  </article>
+  </a>
 `,
         "Belum ada profil unit terbit.");
       renderList("staff-list", app.loadStaff,
