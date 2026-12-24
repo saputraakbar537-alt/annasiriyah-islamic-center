@@ -1343,8 +1343,24 @@ async function loadOrganizationUnits() {
     $("list").innerHTML = "<p>Belum ada data unit organisasi.</p>";
     return;
   }
+$("list").innerHTML = `
+  <button type="button" class="retry-button"
+    data-action="unit-add">
+    + Tambah Unit
+  </button>
 
-  $("list").innerHTML = units.map(unit => `
+  <div id="organization-unit-list">
+    ${units.map(unit => `
+      <div class="admin-card">
+        <h3>${esc(unit.name)}</h3>
+        <p>Kode: ${esc(unit.code || "-")}</p>
+        <p>Jenis: ${esc(unit.unit_type || "-")}</p>
+        <p>${esc(unit.description || "Belum ada deskripsi.")}</p>
+        <small>Status: ${unit.is_active ? "Aktif" : "Tidak aktif"}</small>
+      </div>
+    `).join("")}
+  </div>
+`;
     <div class="admin-card">
       <h3>${esc(unit.name)}</h3>
       <p>Kode: ${esc(unit.code || "-")}</p>
@@ -1501,7 +1517,7 @@ async function loadOrganizationUnits() {
 
 if (name === "organization_units") {
   loadOrganizationUnits();
-  return;
+  return
 }
 
 drawForm();
