@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Unit | Annasiriyah Islamic Center</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav-container">
+      <a class="brand" href="index.html">
+        <span class="brand-text">
+          <strong>ANNASIRIYAH</strong>
+          <span>ISLAMIC CENTER</span>
+        </span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Beranda</a>
+        <a href="index.html#units">Profil Unit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <a href="index.html#units" class="text-link">← Kembali ke Profil Unit</a>
+
+      <div id="unit-detail" class="data-card" style="margin-top:25px;">
+        <p class="loading-state">Memuat profil unit...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <h3>ANNASIRIYAH ISLAMIC CENTER</h3>
+      <p>Yayasan, Pendidikan, dan Pesantren</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
+
+    const detail = document.getElementById("unit-detail");
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+
+    async function loadUnit() {
+      if (!id) {
+        detail.innerHTML = "<p>Unit tidak ditemukan.</p>";
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("organization_units")
+        .select("id, name, description, logo_url, unit_type")
+        .eq("id", id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (error) {
+        console.error(error);
+        detail.innerHTML = "<p>Gagal memuat profil unit.</p>";
+        return;
+      }
+
+      if (!data) {
+        detail.innerHTML = "<p>Profil unit tidak ditemukan atau tidak aktif.</p>";
+        return;
+      }
+
+      document.title = data.name + " | Annasiriyah Islamic Center";
+
+      detail.innerHTML = `
+        ${data.logo_url ? `
+          <img src="${esc(data.logo_url)}"
+            alt="Logo ${esc(data.name)}"
+            style="width:150px;height:150px;object-fit:contain;display:block;margin:0 auto 20px;">
+        ` : ""}
+
+        <h1 style="text-align:center;color:#123c32;">
+          ${esc(data.name)}
+        </h1>
+
+        <p style="text-align:center;color:#9b7b36;">
+          ${esc(data.unit_type || "Unit Pendidikan")}
+        </p>
+
+        <div style="margin-top:25px;line-height:1.8;">
+          ${esc(data.description || "Informasi profil unit belum tersedia.")}
+        </div>
+      `;
+    }
+
+    loadUnit();
+  </script>
+
+</body>
+</html>
