@@ -1797,3 +1797,48 @@ height: 110px;
     padding: 17px 9px;
   }
 }
+/* TOMBOL KEMBALI 3D */
+.unit-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 23px;
+  margin-top: 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(145deg, #245c49, #123c32);
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  box-shadow:
+    0 6px 0 #09291f,
+    0 10px 18px rgba(18,60,50,.25);
+  transition: all .2s ease;
+  transform: translateY(0);
+}
+
+.unit-back-button span {
+  font-size: 20px;
+  transition: transform .2s ease;
+}
+
+.unit-back-button:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 10px 0 #09291f,
+    0 15px 22px rgba(18,60,50,.3);
+  background: linear-gradient(145deg, #2e7058, #174a3c);
+}
+
+.unit-back-button:hover span {
+  transform: translateX(-4px);
+}
+
+.unit-back-button:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 2px 0 #09291f,
+    0 4px 8px rgba(18,60,50,.2);
+}
