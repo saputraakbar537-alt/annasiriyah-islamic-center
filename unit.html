@@ -114,112 +114,174 @@ if (galleryError) {
   console.error("Gagal memuat galeri:", galleryError);
 }
       
+      
+      // Mengubah data misi menjadi daftar
+      const missionItems = String(data.mission || "")
+        .split(/\n+/)
+        .map(item => item.replace(/^\s*(?:\d+[\.\)]|[-•])\s*/, "").trim())
+        .filter(Boolean);
+
+      // Mengubah fasilitas menjadi daftar
+      const facilityItems = String(data.facilities || "")
+        .split(/[\n,;]+/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
       detail.innerHTML = `
-        ${data.banner_url ? `
-          <section style="
-            position:relative;
-            min-height:320px;
-            border-radius:18px;
-            overflow:hidden;
-            margin-bottom:35px;
-            background-image:linear-gradient(
-              90deg,
-              rgba(10,35,29,.82),
-              rgba(10,35,29,.18)
-            ),url('${esc(data.banner_url)}');
-            background-size:cover;
-            background-position:center;
-            display:flex;
-            align-items:center;
-            padding:35px;
-            color:white;
-          ">
-            <div style="max-width:650px;">
-              <h1 style="color:white;font-size:clamp(26px,4vw,42px);">
-                ${esc(data.banner_title || data.name)}
-              </h1>
-              <p style="line-height:1.8;font-size:16px;">
-                ${esc(data.banner_caption || "")}
+        <div class="unit-profile">
+
+          <!-- HERO BANNER -->
+          <section class="unit-hero">
+            ${data.banner_url ? `
+              <img class="unit-hero-image"
+                src="${esc(data.banner_url)}"
+                alt="${esc(data.name)}">
+            ` : ""}
+
+            <div class="unit-hero-overlay"></div>
+
+            <div class="unit-hero-content">
+              <span class="unit-eyebrow">✦ PROFIL UNIT PENDIDIKAN</span>
+
+              <h1>${esc(data.banner_title || data.name)}</h1>
+
+              <p>
+                ${esc(data.banner_caption || data.description || "Membangun generasi beriman, berilmu, dan berprestasi.")}
               </p>
             </div>
           </section>
-        ` : ""}
 
-        ${data.logo_url ? `
-
-          <img src="${esc(data.logo_url)}"
-            alt="Logo ${esc(data.name)}"
-            style="width:150px;height:150px;object-fit:contain;display:block;margin:0 auto 20px;">
-        ` : ""}
-
-        <h1 style="text-align:center;color:#123c32;">
-          ${esc(data.name)}
-        </h1>
-
-        <p style="text-align:center;color:#9b7b36;">
-          ${esc(data.unit_type || "Unit Pendidikan")}
-        </p>
-
-        <div style="margin-top:25px;line-height:1.8;">
-          <h2>Profil Singkat</h2>
-          <p>${esc(data.description || "Informasi profil belum tersedia.")}</p>
-        </div>
-
-        ${data.history ? `
-          <div style="margin-top:30px;line-height:1.8;">
-            <h2>Sejarah Unit</h2>
-            <p style="white-space:pre-line;">${esc(data.history)}</p>
-          </div>
-        ` : ""}
-
-        ${data.vision ? `
-          <div style="margin-top:30px;line-height:1.8;">
-            <h2>Visi</h2>
-            <p style="white-space:pre-line;">${esc(data.vision)}</p>
-          </div>
-        ` : ""}
-
-        ${data.mission ? `
-          <div style="margin-top:30px;line-height:1.8;">
-            <h2>Misi</h2>
-            <p style="white-space:pre-line;">${esc(data.mission)}</p>
-          </div>
-        ` : ""}
-
-        ${gallery?.length ? `
-  <section class="unit-gallery-section">
-    <div class="section-heading">
-      <span class="section-label">DOKUMENTASI KEGIATAN</span>
-      <h2>Galeri Kegiatan</h2>
-      <p>Dokumentasi aktivitas dan kegiatan ${esc(data.name)}.</p>
-    </div>
-
-    <div class="unit-gallery-grid">
-      ${gallery.map(item => `
-        <article class="unit-gallery-card">
-          <img
-            src="${esc(item.image_url)}"
-            alt="${esc(item.title || "Foto kegiatan")}"
-            loading="lazy">
-
-          <div class="unit-gallery-info">
-            <h3>${esc(item.title || "Kegiatan Annasiriyah")}</h3>
-            ${item.caption ? `<p>${esc(item.caption)}</p>` : ""}
-            ${item.activity_date ? `
-              <small>${new Date(item.activity_date + "T00:00:00").toLocaleDateString("id-ID", {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-              })}</small>
+          <!-- IDENTITAS UNIT -->
+          <section class="unit-identity">
+            ${data.logo_url ? `
+              <img src="${esc(data.logo_url)}"
+                alt="Logo ${esc(data.name)}"
+                class="unit-main-logo">
             ` : ""}
-          </div>
-        </article>
-            `).join("")}
-    </div>
-  </section>
-` : ""}
+
+            <div>
+              <span class="section-label">${esc(data.unit_type || "UNIT PENDIDIKAN")}</span>
+              <h2>${esc(data.name)}</h2>
+              <p>${esc(data.description || "Profil resmi unit pendidikan Annasiriyah.")}</p>
+            </div>
+          </section>
+
+          <!-- SEJARAH DAN VISI MISI -->
+          <section class="unit-main-grid">
+
+            <article class="unit-history-card">
+              <span class="unit-card-number">01 / OUR HISTORY</span>
+              <div class="unit-card-icon">◷</div>
+              <h2>Sejarah Unit</h2>
+              <div class="unit-history-line"></div>
+              <p>${esc(data.history || "Informasi sejarah unit belum tersedia.")}</p>
+            </article>
+
+            <article class="unit-vision-mission">
+              <span class="unit-eyebrow">ARAH PENDIDIKAN KAMI</span>
+              <h2>Visi <span>&amp;</span> Misi</h2>
+
+              <div class="unit-vm-grid">
+
+                <div class="unit-vision">
+                  <span class="unit-vm-label">◉ VISI</span>
+                  <blockquote>
+                    “${esc(data.vision || "Visi unit belum tersedia.")}”
+                  </blockquote>
+                </div>
+
+                <div class="unit-mission">
+                  <span class="unit-vm-label">◎ MISI</span>
+
+                  ${missionItems.length ? `
+                    <ol>
+                      ${missionItems.map((item, index) => `
+                        <li>
+                          <span>${String(index + 1).padStart(2, "0")}</span>
+                          <p>${esc(item)}</p>
+                        </li>
+                      `).join("")}
+                    </ol>
+                  ` : `
+                    <p>Misi unit belum tersedia.</p>
+                  `}
+                </div>
+
+              </div>
+            </article>
+
+          </section>
+
+          <!-- KEPALA UNIT -->
+          ${data.head_name ? `
+            <section class="unit-head-section">
+              <div class="unit-head-decoration">LEADERSHIP</div>
+              <div>
+                <span class="section-label">KEPEMIMPINAN</span>
+                <h2>Kepala Unit</h2>
+                <p class="unit-head-name">${esc(data.head_name)}</p>
+                <p>Pimpinan ${esc(data.name)}</p>
+              </div>
+              <div class="unit-head-symbol">✦</div>
+            </section>
+          ` : ""}
+
+          <!-- FASILITAS -->
+          ${facilityItems.length ? `
+            <section class="unit-facilities-section">
+              <div class="unit-section-heading">
+                <span class="section-label">SARANA DAN PRASARANA</span>
+                <h2>Fasilitas Unggulan</h2>
+                <p>Fasilitas untuk mendukung kegiatan pendidikan dan pengembangan peserta didik.</p>
+              </div>
+
+              <div class="unit-facilities-grid">
+                ${facilityItems.map((item, index) => `
+                  <article class="unit-facility-card">
+                    <span>${String(index + 1).padStart(2, "0")}</span>
+                    <div class="unit-facility-icon">✧</div>
+                    <h3>${esc(item)}</h3>
+                  </article>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          <!-- GALERI KEGIATAN -->
+          ${gallery?.length ? `
+            <section class="unit-gallery-section">
+              <div class="unit-section-heading">
+                <span class="section-label">DOKUMENTASI KEGIATAN</span>
+                <h2>Galeri Kegiatan</h2>
+                <p>Potret aktivitas dan kegiatan ${esc(data.name)}.</p>
+              </div>
+
+              <div class="unit-gallery-grid">
+                ${gallery.map(item => `
+                  <article class="unit-gallery-card">
+                    <img src="${esc(item.image_url)}"
+                      alt="${esc(item.title || "Foto kegiatan")}"
+                      loading="lazy">
+
+                    <div class="unit-gallery-info">
+                      <h3>${esc(item.title || "Kegiatan Annasiriyah")}</h3>
+                      ${item.caption ? `<p>${esc(item.caption)}</p>` : ""}
+                      ${item.activity_date ? `
+                        <small>${new Date(item.activity_date + "T00:00:00").toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric"
+                        })}</small>
+                      ` : ""}
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+        </div>
       `;
-    }
 
     loadUnit();
   </script>
