@@ -1281,6 +1281,32 @@ async function saveProgram(event) {
   say("Program berhasil disimpan.");
   await loadPrograms();
 }
+  async function loadProgramArchives() {
+  const { data: programs, error } = await supabase
+    .from("programs")
+    .select("*")
+    .eq("is_archived", true)
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    return say("Gagal memuat arsip program: " + error.message, true);
+  }
+
+  if (!programs || programs.length === 0) {
+    $("list").innerHTML = `
+      <p>Belum ada program yang diarsipkan.</p>
+    `;
+    return;
+  }
+
+  $("list").innerHTML = programs.map(program => `
+    <div class="admin-card">
+      <h3>${esc(program.title)}</h3>
+      <p>${esc(program.summary || "Tidak ada deskripsi.")}</p>
+      <small>Status: Diarsipkan</small>
+    </div>
+  `).join("");
+}
   async function loadPrograms() {
     $("editor").hidden = true;
     $("list").innerHTML = "Memuat data program...";
@@ -1419,6 +1445,10 @@ async function saveProgram(event) {
 }
     if (name === "programs") {
   loadPrograms();
+  return;
+}
+    if (name === "program_archives") {
+  loadProgramArchives();
   return;
 }
     drawForm();
