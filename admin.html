@@ -1719,7 +1719,12 @@ if (current === "leadership_profiles") {
     return;
   }
     const button = event.target.closest("button[data-action]");
-    if (!button || busy) return;
+    if (!button) return;
+
+if (busy) {
+  say("Proses admin masih terkunci oleh status busy.", true);
+  return;
+}
 
     const { action, id } = button.dataset;
     // EDIT PROGRAM
@@ -1734,6 +1739,7 @@ if (action === "program-edit") {
   drawProgramForm(program);
   $("editor").scrollIntoView({ behavior: "smooth" });
   return;
+}    
   // PULIHKAN PROGRAM DARI ARSIP
 if (action === "program-restore") {
   const confirmed = confirm(
@@ -1757,8 +1763,8 @@ if (action === "program-restore") {
   say("Program berhasil dipulihkan.");
   await loadProgramArchives();
   return;
-}
-}    // ARSIPKAN PROGRAM
+}  
+    // ARSIPKAN PROGRAM
     if (action === "program-delete") {
       const confirmed = confirm(
         "Arsipkan program ini? Data dan riwayat pendaftarannya tetap tersimpan."
