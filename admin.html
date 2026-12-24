@@ -1388,6 +1388,7 @@ async function saveProgram(event) {
       { key: "spmb_applications", label: "Pendaftar SPMB" },
       { key: "organization_editor", label: "Editor Struktur Organisasi" },
       { key: "programs", label: "Manajemen Program" },
+      { key: "program_archives", label: "Arsip Program" },
     ];
     $("tabs").innerHTML = menu.map(item => `
       <button class="retry-button" data-tab="${item.key}"
