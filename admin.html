@@ -1734,6 +1734,30 @@ if (action === "program-edit") {
   drawProgramForm(program);
   $("editor").scrollIntoView({ behavior: "smooth" });
   return;
+  // PULIHKAN PROGRAM DARI ARSIP
+if (action === "program-restore") {
+  const confirmed = confirm(
+    "Pulihkan program ini ke daftar Manajemen Program?"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase
+    .from("programs")
+    .update({
+      is_archived: false,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", id);
+
+  if (error) {
+    return say("Gagal memulihkan program: " + error.message, true);
+  }
+
+  say("Program berhasil dipulihkan.");
+  await loadProgramArchives();
+  return;
+}
 }    // ARSIPKAN PROGRAM
     if (action === "program-delete") {
       const confirmed = confirm(
