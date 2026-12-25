@@ -2352,3 +2352,23 @@ height: 110px;
     opacity: 0;
   }
 }
+.contact-heading-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #245c49, #123c32);
+  box-shadow: 0 5px 15px rgba(18,60,50,.2);
+}
+
+.contact-heading-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #f3d994;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
