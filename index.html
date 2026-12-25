@@ -479,17 +479,7 @@ contactList.innerHTML = `
 `;
 
 
-            return `
-              <article class="data-card contact-card">
-                <h3>${esc(item.label)}</h3>
-                <p>
-                  ${safeUrl
-                    ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.value)}</a>`
-                    : esc(item.value)}
-                </p>
-              </article>
-            `;
-          }).join("");
+            
         }
       } catch (err) {
         console.error("Gagal memuat kontak dan lokasi:", err);
