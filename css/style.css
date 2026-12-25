@@ -2465,3 +2465,34 @@ height: 110px;
   color: #b39758;
   font-size: 20px;
 }
+/* IKON SOSIAL MEDIA DAN KONTAK */
+
+.contact-icon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #ffffff, #eaf2ed);
+  border: 1px solid rgba(214, 189, 123, .45);
+  box-shadow: 0 5px 14px rgba(18, 60, 50, .08);
+  transition: all .35s ease;
+}
+
+.contact-icon svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+  transition: transform .35s ease;
+}
+
+.contact-card:hover .contact-icon {
+  background: linear-gradient(145deg, #fff4d5, #eaf2ed);
+  box-shadow: 0 7px 18px rgba(18, 60, 50, .16);
+  transform: translateY(-3px);
+}
+
+.contact-card:hover .contact-icon svg {
+  transform: scale(1.13) rotate(-5deg);
+}
