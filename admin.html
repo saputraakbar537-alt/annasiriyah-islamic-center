@@ -2323,6 +2323,26 @@ $("editor").addEventListener("click", async event => {
     await loadContactItems();
     return;
   }
+  // AKTIFKAN / NONAKTIFKAN KONTAK
+if (action === "contact-toggle") {
+  const isActive = button.dataset.active === "true";
+
+  const { error } = await supabase
+    .from("contact_items")
+    .update({
+      is_active: !isActive,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", button.dataset.id);
+
+  if (error) {
+    return say("Gagal mengubah status: " + error.message, true);
+  }
+
+  say("Status kontak berhasil diperbarui.");
+  await loadContactItems();
+  return;
+}
   if (action === "cancel") {
     $("editor").hidden = true;
     return;
