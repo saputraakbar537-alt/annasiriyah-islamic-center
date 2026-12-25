@@ -1930,3 +1930,56 @@ height: 110px;
 .about-highlight p { font-size: 18px; }
 .about-content:hover, .about-highlight:hover { transform: translateY(-8px); }
 @keyframes putar { to { rotate: 360deg; } }
+/* =====================================
+   KONTAK DAN LOKASI
+===================================== */
+
+.contact-section {
+  background: #f8f9f6;
+  padding: 75px 0;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.contact-card {
+  background: #fff;
+  border: 1px solid #e3e9e4;
+  border-top: 3px solid #d6bd7b;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 5px 18px rgba(18, 60, 50, 0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.contact-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(18, 60, 50, 0.12);
+}
+
+.contact-card h3 {
+  color: #123c32;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.contact-card p {
+  color: #58665e;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.contact-card a {
+  color: #245c49;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contact-card a:hover {
+  color: #9b7b36;
+  text-decoration: underline;
+}
