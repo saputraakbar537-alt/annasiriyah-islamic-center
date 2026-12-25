@@ -53,7 +53,7 @@
           <div class="hero-gold-line" aria-hidden="true"></div>
         </div>
         <div class="hero-actions">
-          <a class="btn-primary" href="spmb.html">Daftar SPMB 2026/2027</a>
+          <a class="btn-primary" href="spmb.html">Daftar SPMB <span id="tahun">2026/2027</span></a>
           <a class="btn-outline" href="#units">Lihat Profil Unit</a>
         </div>
       </div>
@@ -400,6 +400,13 @@
         button.disabled = false;
       }
     });
+    </script>
+
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
+    const { data } = await supabase.from("site_settings")
+      .select("tahun_spmb").eq("id", 1).maybeSingle();
+    if (data) document.getElementById("tahun").textContent = data.tahun_spmb;
   </script>
 </body>
 </html>
