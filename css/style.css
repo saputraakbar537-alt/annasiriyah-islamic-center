@@ -1842,3 +1842,9 @@ height: 110px;
     0 2px 0 #09291f,
     0 4px 8px rgba(18,60,50,.2);
 }
+.units-section .unit-card {
+  text-align: center;
+}
+.units-section .unit-card h3 {
+  font-size: 19px;
+}
