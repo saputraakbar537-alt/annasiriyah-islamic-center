@@ -1545,6 +1545,168 @@ async function loadWebsiteSettings() {
   `;
 }
   // =====================================
+// MANAJEMEN KONTAK DAN LOKASI
+// =====================================
+
+async function loadContactItems() {
+  $("editor").hidden = false;
+
+  const { data, error } = await supabase
+    .from("contact_items")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    return say("Gagal memuat kontak: " + error.message, true);
+  }
+
+  $("editor").innerHTML = `
+    <h2>Manajemen Kontak & Lokasi</h2>
+
+    <p>Kelola alamat, WhatsApp, Google Maps, dan media sosial lembaga.</p>
+
+    <button type="button" data-action="contact-add">
+      + Tambah Kontak
+    </button>
+
+    <div class="contact-admin-list">
+      ${(data || []).map(item => `
+        <div class="box" style="margin-top:15px;">
+          <h3>${esc(item.label)}</h3>
+          <p>${esc(item.value)}</p>
+          <small>
+            Kategori: ${esc(item.category)}
+            | ${item.is_active ? "Aktif" : "Nonaktif"}
+          </small>
+
+          <div class="actions">
+            <button type="button"
+              data-action="contact-edit"
+              data-id="${esc(item.id)}">
+              Edit
+            </button>
+
+            <button type="button"
+              data-action="contact-delete"
+              data-id="${esc(item.id)}">
+              Hapus
+              <button type="button"
+  data-action="contact-toggle"
+  data-id="${esc(item.id)}"
+  data-active="${item.is_active}">
+  ${item.is_active ? "Nonaktifkan" : "Aktifkan"}
+</button>
+            </button>
+          </div>
+        </div>
+      `).join("") || "<p>Belum ada kontak yang ditambahkan.</p>"}
+    </div>
+  `;
+}
+  // =====================================
+// FORM TAMBAH DAN EDIT KONTAK
+// =====================================
+
+function drawContactForm(item = null) {
+  $("editor").innerHTML = `
+    <h2>${item ? "Edit Kontak" : "Tambah Kontak Baru"}</h2>
+
+    <input type="hidden" name="contact_id"
+      value="${esc(item?.id || "")}">
+
+    <label>Kategori</label>
+    <select name="category" required>
+      <option value="alamat" ${item?.category === "alamat" ? "selected" : ""}>Alamat</option>
+      <option value="whatsapp" ${item?.category === "whatsapp" ? "selected" : ""}>WhatsApp</option>
+      <option value="email" ${item?.category === "email" ? "selected" : ""}>Email</option>
+      <option value="maps" ${item?.category === "maps" ? "selected" : ""}>Google Maps</option>
+      <option value="instagram" ${item?.category === "instagram" ? "selected" : ""}>Instagram</option>
+      <option value="facebook" ${item?.category === "facebook" ? "selected" : ""}>Facebook</option>
+      <option value="youtube" ${item?.category === "youtube" ? "selected" : ""}>YouTube</option>
+      <option value="tiktok" ${item?.category === "tiktok" ? "selected" : ""}>TikTok</option>
+      <option value="jam" ${item?.category === "jam" ? "selected" : ""}>Jam Pelayanan</option>
+    </select>
+
+    <label>Nama / Judul Kontak</label>
+    <input type="text" name="label"
+      value="${esc(item?.label || "")}"
+      placeholder="Contoh: WhatsApp Admin 1" required>
+
+    <label>Isi Informasi</label>
+    <input type="text" name="value"
+      value="${esc(item?.value || "")}"
+      placeholder="Masukkan alamat, nomor, atau informasi" required>
+
+    <label>Link Tujuan (opsional)</label>
+    <input type="url" name="url"
+      value="${esc(item?.url || "")}"
+      placeholder="https://...">
+
+    <label>Urutan Tampilan</label>
+    <input type="number" name="sort_order"
+      value="${esc(item?.sort_order ?? 0)}">
+
+    <label>
+      <input type="checkbox" name="is_active"
+        ${item?.is_active !== false ? "checked" : ""}>
+      Tampilkan di website
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="retry-button">
+        Simpan Kontak
+      </button>
+
+      <button type="button" data-action="cancel">
+        Batal
+      </button>
+    </div>
+  `;
+}
+  // =====================================
+// SIMPAN DAN EDIT KONTAK
+// =====================================
+
+async function saveContactItem(form) {
+  const formData = new FormData(form);
+
+  const contactId = formData.get("contact_id");
+
+  const values = {
+    category: String(formData.get("category") || "").trim(),
+    label: String(formData.get("label") || "").trim(),
+    value: String(formData.get("value") || "").trim(),
+    url: String(formData.get("url") || "").trim() || null,
+    sort_order: Number(formData.get("sort_order") || 0),
+    is_active: formData.has("is_active"),
+    updated_at: new Date().toISOString()
+  };
+
+  if (!values.category || !values.label || !values.value) {
+    return say("Kategori, nama, dan informasi wajib diisi.", true);
+  }
+
+  let result;
+
+  if (contactId) {
+    result = await supabase
+      .from("contact_items")
+      .update(values)
+      .eq("id", contactId);
+  } else {
+    result = await supabase
+      .from("contact_items")
+      .insert(values);
+  }
+
+  if (result.error) {
+    return say("Gagal menyimpan kontak: " + result.error.message, true);
+  }
+
+  say("Kontak berhasil disimpan.");
+  await loadContactItems();
+}
+  // =====================================
 // SIMPAN PENGATURAN BERANDA
 // =====================================
 
@@ -1958,6 +2120,10 @@ if (name === "unit_gallery") {
   loadWebsiteSettings();
   return;
 }
+    if (name === "contact_items") {
+  loadContactItems();
+  return;
+}
 drawForm();
 load();
   }
@@ -2115,7 +2281,48 @@ $("editor").addEventListener("click", async event => {
   if (!button) return;
 
   const { action, path, filename } = button.dataset;
+  // TAMBAH KONTAK BARU
+  if (action === "contact-add") {
+    drawContactForm();
+    return;
+  }
 
+  // EDIT KONTAK
+  if (action === "contact-edit") {
+    const { data, error } = await supabase
+      .from("contact_items")
+      .select("*")
+      .eq("id", button.dataset.id)
+      .single();
+
+    if (error) {
+      return say("Gagal mengambil data kontak: " + error.message, true);
+    }
+
+    drawContactForm(data);
+    return;
+  }
+    // HAPUS KONTAK
+  if (action === "contact-delete") {
+    const confirmed = confirm(
+      "Yakin ingin menghapus kontak ini?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabase
+      .from("contact_items")
+      .delete()
+      .eq("id", button.dataset.id);
+
+    if (error) {
+      return say("Gagal menghapus kontak: " + error.message, true);
+    }
+
+    say("Kontak berhasil dihapus.");
+    await loadContactItems();
+    return;
+  }
   if (action === "cancel") {
     $("editor").hidden = true;
     return;
@@ -2169,6 +2376,10 @@ $("editor").addEventListener("click", async event => {
 }
       if (current === "website_settings") {
   await saveWebsiteSettings(event.target);
+  return;
+}
+      if (current === "contact_items") {
+  await saveContactItem(event.target);
   return;
 }
 if (current === "leadership_profiles") {
