@@ -509,14 +509,21 @@ const visibleContacts = contacts.filter(
 );
 
 const contactIcons = {
-  alamat: "📍",
-  whatsapp: "☎",
-  email: "✉",
-  instagram: "◎",
-  facebook: "f",
-  youtube: "▶",
-  tiktok: "♪",
-  jam: "◷"
+  alamat: `<svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
+
+  whatsapp: `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/><path d="M8 7c-.5 2 2 6 5 8l3 1 1-2-3-2-1 1-3-3 1-1-2-3Z"/></svg>`,
+
+  email: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`,
+
+  instagram: `<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r="1" fill="currentColor"/></svg>`,
+
+  facebook: `<svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5A25 25 0 0 0 15 1c-3 0-5 2-5 5.5V9H7v4h3v8Z"/></svg>`,
+
+  youtube: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>`,
+
+  tiktok: `<svg viewBox="0 0 24 24"><path d="M15 3v11a4 4 0 1 1-4-4M15 3c1 3 3 4 6 4"/></svg>`,
+
+  jam: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
 };
 
 contactList.innerHTML = `
@@ -528,9 +535,9 @@ contactList.innerHTML = `
           ? item.url : "";
 
         const content = `
-          <span class="contact-action-icon">
-            ${contactIcons[item.category] || "✦"}
-          </span>
+          <span class="contact-action-icon contact-svg-icon">
+  ${contactIcons[item.category] || ""}
+</span>
           <span class="contact-action-content">
             <strong>${esc(item.label)}</strong>
             <span class="contact-action-value">${esc(item.value)}</span>
