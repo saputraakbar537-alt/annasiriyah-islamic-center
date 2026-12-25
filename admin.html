@@ -152,7 +152,12 @@
     <button class="retry-button">Masuk</button>
   </form>
 
-  <div id="panel" hidden>
+    <div id="panel" hidden>
+    <div class="box">
+      <h3>Tahun Pendaftaran SPMB</h3>
+      <label>Tahun <input id="tahun-input" placeholder="2027/2028"></label>
+      <button type="button" class="retry-button" id="tahun-simpan">Simpan Tahun</button>
+    </div>
     <div class="tabs" id="tabs"></div>
     <form id="editor" class="box"></form>
     <div id="list"></div>
@@ -2675,6 +2680,28 @@ if (action === "program-restore") {
         await load();
       }
     }
+  });
+
+   supabase.auth.onAuthStateChange((event, session) => {
+    if (!session) return;
+    setTimeout(async () => {
+      const { data } = await supabase.from("site_settings")
+        .select("tahun_spmb").eq("id", 1).maybeSingle();
+      if (data) $("tahun-input").value = data.tahun_spmb;
+    }, 0);
+  });
+
+  $("tahun-simpan").addEventListener("click", async () => {
+    const tahun = $("tahun-input").value.trim();
+    if (!/^\d{4}\/\d{4}$/.test(tahun)) return say("Format tahun: 2027/2028", true);
+
+    const { data, error } = await supabase.from("site_settings")
+      .update({ tahun_spmb: tahun }).eq("id", 1).select();
+
+    if (error || !data?.length) {
+      return say("Gagal menyimpan: " + (error?.message || "Tidak ada izin"), true);
+    }
+    say("Tahun SPMB berhasil disimpan.");
   });
 
   refreshSession();
