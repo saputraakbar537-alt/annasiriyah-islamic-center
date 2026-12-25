@@ -323,12 +323,91 @@
       }
       
 
-  // TEMPEL KODE MEMUAT KONTAK DI SINI
+  // MEMUAT KONTAK DAN LOKASI
+try {
+  const contacts = await app.loadContactItems();
+  const section = document.querySelector("#contact-section");
+  const list = document.querySelector("#contact-list");
 
+  if (section && list && contacts.length > 0) {
+    section.hidden = false;
 
-  // KODE LAMA, JANGAN DIHAPUS
+    const icons = {
+      instagram: `<svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+        <defs>
+          <linearGradient id="igGradient" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FEDA75"/>
+            <stop offset="50%" stop-color="#D62976"/>
+            <stop offset="100%" stop-color="#962FBF"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="20" height="20" rx="6" stroke="url(#igGradient)" stroke-width="2"/>
+        <circle cx="12" cy="12" r="4.5" stroke="url(#igGradient)" stroke-width="2"/>
+        <circle cx="18" cy="6.5" r="1.3" fill="#D62976"/>
+      </svg>`,
+
+      whatsapp: `<svg viewBox="0 0 24 24" width="30" height="30" fill="#25D366">
+        <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8.9-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7 7 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.5c.1-.1.1-.2.2-.4v-.4c-.1-.1-.5-1.3-.7-1.8-.2-.5-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.4a9 9 0 0 0 3.5 3.1c1.3.6 1.8.7 2.4.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-.9.1-1s-.2-.1-.4-.2z"/>
+      </svg>`,
+
+      alamat: `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#123c32" stroke-width="2">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+        <circle cx="12" cy="10" r="2.5"/>
+      </svg>`,
+
+      maps: `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4285F4" stroke-width="2">
+        <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/>
+        <path d="M9 3v15M15 6v15"/>
+      </svg>`,
+
+      email: `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#123c32" stroke-width="2">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="m3 7 9 6 9-6"/>
+      </svg>`,
+
+      facebook: `<svg viewBox="0 0 24 24" width="30" height="30">
+        <path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.3c0-3 1.8-4.7 4.5-4.7 1.3 0 2.6.2 2.6.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12H17l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12"/>
+      </svg>`,
+
+      youtube: `<svg viewBox="0 0 24 24" width="30" height="30">
+        <rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0033"/>
+        <path d="m10 9 5 3-5 3z" fill="#fff"/>
+      </svg>`,
+
+      tiktok: `<svg viewBox="0 0 24 24" width="30" height="30">
+        <path fill="#25F4EE" d="M15 2h3c.2 2 1.4 3.5 4 4v3c-1.5 0-3-.5-4-1.3V16a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/>
+        <path fill="#FE2C55" d="M13 2h3c.2 2 1.4 3.5 4 4v3c-1.5 0-3-.5-4-1.3V16a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/>
+      </svg>`,
+
+      jam: `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#123c32" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+      </svg>`
+    };
+
+    list.innerHTML = contacts.map(item => {
+      const icon = icons[item.category] || icons.alamat;
+
+      const content = `
+        <span class="contact-icon">${icon}</span>
+        <span class="contact-info">
+          <strong>${esc(item.label)}</strong>
+          <span>${esc(item.value)}</span>
+        </span>
+        <span class="contact-arrow">↗</span>
+      `;
+
+      return item.url
+        ? `<a class="contact-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`
+        : `<div class="contact-card">${content}</div>`;
+    }).join("");
+  }
+} catch (err) {
+  console.error("Gagal memuat kontak:", err);
+}
+
+   // KODE LAMA
   renderList("units-list", app.loadUnits,
-      renderList("units-list", app.loadUnits,
         u => `
   <a href="unit.html?id=${encodeURIComponent(u.id)}"
    class="data-card unit-card"
