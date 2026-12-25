@@ -212,13 +212,38 @@
       .intro, .form-card { padding: 17px; }
       header h1 { font-size: 21px; }
     }
+      body { font-family: "Times New Roman", Georgia, serif; }
+    header {
+      padding: 40px 18px 90px;
+      background: radial-gradient(circle at 85% 20%, rgba(214,189,123,.25), transparent 35%),
+                  linear-gradient(120deg, #0e3028, #174b3b 65%, #24664e);
+    }
+    header h1 { font-size: clamp(24px, 5vw, 44px); animation: muncul .8s both; }
+    header p { font-size: 17px; animation: muncul .8s .2s both; }
+    .back {
+      display: table; margin: 0 auto 25px; padding: 8px 20px;
+      border: 1px solid var(--gold); border-radius: 40px;
+      color: var(--gold); text-decoration: none;
+    }
+    .container { position: relative; margin-top: -50px; }
+    .intro, .form-card {
+      border-radius: 24px; border-top: 5px solid var(--gold);
+      box-shadow: 0 15px 40px rgba(18,60,50,.12);
+      animation: muncul .8s .3s both;
+    }
+    button { border-radius: 40px; transition: .3s; }
+    button:hover { transform: translateY(-3px); }
+    footer { background: #0c2c24; color: var(--gold); padding: 30px; }
+    @keyframes muncul { from { opacity: 0; translate: 0 25px; } }
   </style>
 </head>
 
 <body>
-  <header>
+    <header>
+    <a class="back" href="index.html">← Kembali ke Beranda</a>
+    <img src="LOGO%20AIC.jpeg" alt="Logo" style="width:90px;height:90px;object-fit:contain;background:#fff;border-radius:20px;padding:8px;display:block;margin:0 auto 12px">
     <h1>ANNASIRIYAH ISLAMIC CENTER</h1>
-    <p>Formulir Penerimaan Peserta Didik dan Santri Baru</p>
+    <p>Penerimaan Peserta Didik dan Santri Baru <span id="tahun">2026/2027</span></p>
   </header>
 
   <main class="container">
@@ -333,7 +358,10 @@
 
   <script type="module">
     import { supabase } from "./js/supabase.js";
-
+    supabase.from("site_settings").select("tahun_spmb").eq("id", 1).maybeSingle()
+      .then(({ data }) => {
+        if (data) document.getElementById("tahun").textContent = data.tahun_spmb;
+      });
     const form = document.getElementById("spmbForm");
     const unitSelect = document.getElementById("unit_code");
     const requirementsBox = document.getElementById("requirements");
