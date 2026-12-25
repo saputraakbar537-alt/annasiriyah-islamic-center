@@ -2496,3 +2496,34 @@ height: 110px;
 .contact-card:hover .contact-icon svg {
   transform: scale(1.13) rotate(-5deg);
 }
+/* IKON SVG KONTAK PREMIUM */
+.contact-svg-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fff4d5, #d6bd7b);
+  color: #123c32;
+}
+
+.contact-svg-icon svg {
+  width: 29px;
+  height: 29px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contact-svg-icon:has(svg) {
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.contact-action:hover .contact-svg-icon {
+  transform: scale(1.1) rotate(-5deg);
+  box-shadow: 0 0 18px rgba(214,189,123,.5);
+}
