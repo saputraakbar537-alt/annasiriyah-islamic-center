@@ -2052,83 +2052,91 @@ function drawUnitForm(unit) {
   // MENU DAN NAVIGASI
   // ==============================
 
-  function openTab(name) {
-    current = name;
-    selectedApplication = null;
-    editingId = null;
-    $("status").textContent = "";
+  
+function openTab(name) {
+  current = name;
+  selectedApplication = null;
+  editingId = null;
+  $("status").textContent = "";
 
-    const menu = [
-      ...Object.entries(TABLES).map(([key, table]) => ({
-        key, label: table.label
-      })),
-            { key: "spmb_requirements", label: "Persyaratan SPMB" },
-      { key: "spmb_applications", label: "Pendaftar SPMB" },
-      { key: "organization_editor", label: "Editor Struktur Organisasi" },
-      { key: "programs", label: "Manajemen Program" },
-      { key: "program_archives", label: "Arsip Program" },
-      { key: "organization_units", label: "Manajemen Unit" },
-{ key: "unit_gallery", label: "Galeri Unit" },
-{ key: "website_settings", label: "Pengaturan Website" },
-{ key: "website_settings", label: "Pengaturan Website" },
-];
-    $("tabs").innerHTML = menu.map(item => `
-      <button class="retry-button" data-tab="${item.key}"
-        ${item.key === name ? 'style="background:#8a6f2f"' : ""}>
-        ${item.label}
-      </button>
-    `).join("");
+  const menu = [
+    ...Object.entries(TABLES).map(([key, table]) => ({
+      key, label: table.label
+    })),
+    { key: "spmb_requirements", label: "Persyaratan SPMB" },
+    { key: "spmb_applications", label: "Pendaftar SPMB" },
+    { key: "organization_editor", label: "Editor Struktur Organisasi" },
+    { key: "programs", label: "Manajemen Program" },
+    { key: "program_archives", label: "Arsip Program" },
+    { key: "organization_units", label: "Manajemen Unit" },
+    { key: "unit_gallery", label: "Galeri Unit" },
+    { key: "website_settings", label: "Pengaturan Website" },
+    { key: "contact_items", label: "Kontak & Lokasi" }
+  ];
 
-    if (name === "spmb_requirements") {
-      drawRequirementForm();
-      loadRequirements();
-      return;
-    }
+  $("tabs").innerHTML = menu.map(item => `
+    <button class="retry-button" data-tab="${item.key}"
+      ${item.key === name ? 'style="background:#8a6f2f"' : ""}>
+      ${item.label}
+    </button>
+  `).join("");
 
-    if (name === "spmb_applications") {
-      $("editor").hidden = true;
-      loadApplications();
-      return;
-    }
-    if (name === "leadership_profiles") {
-      drawLeadershipForm();
-      loadLeadership();
-      return;
-    }
-    if (name === "organization_editor") {
-  drawOrganizationEditor();
-  return;
-}
-    if (name === "programs") {
-  loadPrograms();
-  return;
-}
-   if (name === "program_archives") {
-  loadProgramArchives();
-  return;
-}
-
-if (name === "organization_units") {
-  loadOrganizationUnits();
-  return
-}
-if (name === "unit_gallery") {
-  loadUnitGallery();
-  return;
-}
-    if (name === "website_settings") {
-  loadWebsiteSettings();
-  return;
-}
-    if (name === "contact_items") {
-  current = "contact_items";
-  loadContactItems();
-  return;
-}
-}
-drawForm();
-load();
+  if (name === "spmb_requirements") {
+    drawRequirementForm();
+    loadRequirements();
+    return;
   }
+
+  if (name === "spmb_applications") {
+    $("editor").hidden = true;
+    loadApplications();
+    return;
+  }
+
+  if (name === "leadership_profiles") {
+    drawLeadershipForm();
+    loadLeadership();
+    return;
+  }
+
+  if (name === "organization_editor") {
+    drawOrganizationEditor();
+    return;
+  }
+
+  if (name === "programs") {
+    loadPrograms();
+    return;
+  }
+
+  if (name === "program_archives") {
+    loadProgramArchives();
+    return;
+  }
+
+  if (name === "organization_units") {
+    loadOrganizationUnits();
+    return;
+  }
+
+  if (name === "unit_gallery") {
+    loadUnitGallery();
+    return;
+  }
+
+  if (name === "website_settings") {
+    loadWebsiteSettings();
+    return;
+  }
+
+  if (name === "contact_items") {
+    loadContactItems();
+    return;
+  }
+
+  drawForm();
+  load();
+}
 
   // ==============================
   // SIMPAN PERSYARATAN
