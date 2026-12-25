@@ -101,3 +101,21 @@ export async function loadPrograms() {
   if (error) throw error;
   return data ?? [];
 }
+// =====================================
+// MEMUAT KONTAK DAN LOKASI
+// =====================================
+
+export async function loadContactItems() {
+  const { data, error } = await supabase
+    .from("contact_items")
+    .select("id, category, label, value, url, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Gagal memuat kontak:", error);
+    throw error;
+  }
+
+  return data || [];
+}
