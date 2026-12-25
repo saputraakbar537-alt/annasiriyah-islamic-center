@@ -1882,3 +1882,51 @@ height: 110px;
   0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.6); }
   100% { box-shadow: 0 0 0 16px rgba(37,211,102,0); }
 }
+/* ===== SELAMAT DATANG KEREN ===== */
+.about-section {
+  padding: 80px 0;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(214,189,123,.25), transparent 35%),
+    linear-gradient(160deg, #fffdf6, #e3efe7);
+}
+.about-content {
+  background: #fff;
+  padding: 40px;
+  border-radius: 24px;
+  border-left: 6px solid #d6bd7b;
+  box-shadow: 0 15px 40px rgba(18,60,50,.12);
+  transition: transform .3s;
+}
+.about-content h2, .about-content h3 {
+  font-size: 42px;
+  color: #123c32;
+}
+.about-content p { font-size: 18px; }
+.about-content .text-link {
+  background: #123c32;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 40px;
+}
+.about-highlight {
+  position: relative;
+  overflow: hidden;
+  padding: 45px;
+  border-radius: 24px;
+  border-top: 5px solid #d6bd7b;
+  background: linear-gradient(135deg, #123c32, #24664e);
+  transition: transform .3s;
+}
+.about-highlight::after {
+  content: "۞";
+  position: absolute;
+  right: -10px;
+  bottom: -55px;
+  font-size: 190px;
+  color: rgba(214,189,123,.18);
+  animation: putar 25s linear infinite;
+}
+.about-highlight h3 { font-size: 30px; }
+.about-highlight p { font-size: 18px; }
+.about-content:hover, .about-highlight:hover { transform: translateY(-8px); }
+@keyframes putar { to { rotate: 360deg; } }
