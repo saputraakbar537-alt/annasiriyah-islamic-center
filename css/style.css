@@ -2372,3 +2372,96 @@ height: 110px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* KONTAK DAN LOKASI */
+
+.contact-section {
+  padding: 75px 0;
+  background: linear-gradient(135deg, #f8f9f6, #eaf2ed);
+}
+
+.contact-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.contact-heading h2 {
+  color: #123c32;
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+.contact-heading p {
+  color: #758078;
+}
+
+.section-eyebrow {
+  color: #a88a48;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e9e3;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #123c32;
+  box-shadow: 0 5px 18px rgba(18, 60, 50, .06);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.contact-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(18, 60, 50, .13);
+}
+
+.contact-icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f5f1;
+  border-radius: 14px;
+  transition: transform .3s ease;
+}
+
+.contact-card:hover .contact-icon {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.contact-info strong {
+  font-size: 14px;
+  color: #123c32;
+}
+
+.contact-info span {
+  font-size: 13px;
+  color: #758078;
+  overflow-wrap: anywhere;
+}
+
+.contact-arrow {
+  margin-left: auto;
+  color: #b39758;
+  font-size: 20px;
+}
