@@ -456,11 +456,20 @@ contactList.innerHTML = `
         </div>
       </div>
 
-      <iframe
-        src="https://www.google.com/maps?q=Kp.%20Sumur%2C%20Desa%20Cilongsong%2C%20Tanggeung%2C%20Cianjur&output=embed"
-        loading="lazy"
-        title="Peta lokasi Annasiriyah Islamic Center">
-      </iframe>
+      <a
+  class="contact-map-preview"
+  href="${mapItem && /^https?:\/\//i.test(mapItem.url || "")
+    ? esc(mapItem.url)
+    : "https://maps.app.goo.gl/nDrXhqMLKwcRSyGC9"}"
+  target="_blank"
+  rel="noopener noreferrer">
+
+  <span class="contact-map-pin">📍</span>
+  <strong>Annasiriyah Islamic Center</strong>
+  <span>Kp. Sumur, Desa Cilongsong, Tanggeung, Cianjur</span>
+  <span class="contact-map-open">Buka Peta & Petunjuk Arah ➜</span>
+
+</a>
 
       ${mapItem && /^https?:\/\//i.test(mapItem.url || "") ? `
         <a class="contact-map-button"
