@@ -400,10 +400,84 @@
         if (contacts.length > 0) {
           contactSection.hidden = false;
 
-          contactList.innerHTML = contacts.map(item => {
-            const safeUrl = /^https?:\/\//i.test(item.url || "")
-              ? item.url
-              : "";
+          
+const mapItem = contacts.find(item => item.category === "maps");
+
+const visibleContacts = contacts.filter(
+  item => item.category !== "maps"
+);
+
+const contactIcons = {
+  alamat: "📍",
+  whatsapp: "☎",
+  email: "✉",
+  instagram: "◎",
+  facebook: "f",
+  youtube: "▶",
+  tiktok: "♪",
+  jam: "◷"
+};
+
+contactList.innerHTML = `
+  <div class="contact-premium-layout">
+
+    <div class="contact-action-list">
+      ${visibleContacts.map(item => {
+        const safeUrl = /^https?:\/\//i.test(item.url || "")
+          ? item.url : "";
+
+        const content = `
+          <span class="contact-action-icon">
+            ${contactIcons[item.category] || "✦"}
+          </span>
+          <span class="contact-action-content">
+            <strong>${esc(item.label)}</strong>
+            <span class="contact-action-value">${esc(item.value)}</span>
+            <span class="contact-action-hint">
+              Klik di sini <span class="contact-arrow">➜</span>
+            </span>
+          </span>
+          <span class="contact-action-chevron">❯</span>
+        `;
+
+        return safeUrl
+          ? `<a class="contact-action" href="${esc(safeUrl)}"
+               target="_blank" rel="noopener noreferrer">${content}</a>`
+          : `<div class="contact-action">${content}</div>`;
+      }).join("")}
+    </div>
+
+    <div class="contact-map-panel">
+      <div class="contact-map-heading">
+        <span>📍</span>
+        <div>
+          <strong>Lokasi Annasiriyah</strong>
+          <p>Temukan lokasi lembaga kami.</p>
+        </div>
+      </div>
+
+      <iframe
+        src="https://www.google.com/maps?q=Kp.%20Sumur%2C%20Desa%20Cilongsong%2C%20Tanggeung%2C%20Cianjur&output=embed"
+        loading="lazy"
+        title="Peta lokasi Annasiriyah Islamic Center">
+      </iframe>
+
+      ${mapItem && /^https?:\/\//i.test(mapItem.url || "") ? `
+        <a class="contact-map-button"
+           href="${esc(mapItem.url)}"
+           target="_blank" rel="noopener noreferrer">
+          Lihat Petunjuk Arah <span>➜</span>
+        </a>
+      ` : ""}
+    </div>
+
+  </div>
+
+  <div class="contact-bottom-ribbon">
+    ✦ Mari terhubung bersama Annasiriyah Islamic Center ✦
+  </div>
+`;
+
 
             return `
               <article class="data-card contact-card">
