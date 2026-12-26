@@ -119,3 +119,21 @@ export async function loadContactItems() {
 
   return data || [];
 }
+// =====================================
+// MEMUAT FOTO SELAMAT DATANG
+// =====================================
+
+export async function loadHomepageSlides() {
+  const { data, error } = await supabase
+    .from("homepage_slides")
+    .select("id, title, caption, image_url, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Gagal memuat foto Selamat Datang:", error);
+    throw error;
+  }
+
+  return data || [];
+}
