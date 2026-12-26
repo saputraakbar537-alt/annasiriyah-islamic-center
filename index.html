@@ -623,7 +623,59 @@ contactList.innerHTML = `
       }
     }
 
+    // =====================================
+    // SLIDESHOW KARTU SELAMAT DATANG
+    // =====================================
 
+    try {
+      const slides = await app.loadHomepageSlides();
+      const welcomeCard = document.getElementById("welcome-card");
+
+      if (welcomeCard && slides.length > 0) {
+        const layers = welcomeCard.querySelectorAll(".welcome-slide-layer");
+
+        if (layers.length >= 2) {
+          welcomeCard.classList.add("has-slideshow");
+
+          let currentIndex = 0;
+          let activeLayer = 0;
+
+          function showWelcomeSlide(index) {
+            const nextLayer = 1 - activeLayer;
+            const imageUrl = slides[index].image_url;
+
+            const image = new Image();
+
+            image.onload = () => {
+              layers[nextLayer].style.backgroundImage =
+                `url("${imageUrl}")`;
+
+              layers[nextLayer].classList.add("is-visible");
+              layers[activeLayer].classList.remove("is-visible");
+
+              activeLayer = nextLayer;
+            };
+
+            image.onerror = () => {
+              console.error("Gagal memuat foto Selamat Datang.");
+            };
+
+            image.src = imageUrl;
+          }
+
+          showWelcomeSlide(currentIndex);
+
+          if (slides.length > 1) {
+            setInterval(() => {
+              currentIndex = (currentIndex + 1) % slides.length;
+              showWelcomeSlide(currentIndex);
+            }, 5000);
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Gagal memuat slideshow Selamat Datang:", err);
+    }
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!app) {
