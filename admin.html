@@ -1604,6 +1604,75 @@ async function loadContactItems() {
   `;
 }
   // =====================================
+// MANAJEMEN FOTO SELAMAT DATANG
+// =====================================
+
+async function loadHomepageSlides() {
+  $("editor").hidden = false;
+
+  const { data, error } = await supabase
+    .from("homepage_slides")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    return say("Gagal memuat foto Selamat Datang: " + error.message, true);
+  }
+
+  $("editor").innerHTML = `
+    <h2>Manajemen Foto Selamat Datang</h2>
+
+    <p>
+      Kelola foto latar pada kartu Selamat Datang di halaman Beranda.
+    </p>
+
+    <button type="button" data-action="slide-add">
+      + Tambah Foto
+    </button>
+
+    <div class="slide-admin-list">
+      ${(data || []).map(item => `
+        <div class="box" style="margin-top:15px;">
+          <img
+            src="${esc(item.image_url)}"
+            alt="${esc(item.title || "Foto Selamat Datang")}"
+            style="width:100%;max-width:260px;height:140px;object-fit:cover;border-radius:10px;"
+          >
+
+          <h3>${esc(item.title || "Tanpa judul")}</h3>
+          <p>${esc(item.caption || "")}</p>
+
+          <small>
+            Urutan: ${item.sort_order}
+            | ${item.is_active ? "Aktif" : "Nonaktif"}
+          </small>
+
+          <div class="actions">
+            <button type="button"
+              data-action="slide-edit"
+              data-id="${esc(item.id)}">
+              Edit
+            </button>
+
+            <button type="button"
+              data-action="slide-delete"
+              data-id="${esc(item.id)}">
+              Hapus
+            </button>
+
+            <button type="button"
+              data-action="slide-toggle"
+              data-id="${esc(item.id)}"
+              data-active="${item.is_active}">
+              ${item.is_active ? "Nonaktifkan" : "Aktifkan"}
+            </button>
+          </div>
+        </div>
+      `).join("") || "<p>Belum ada foto yang ditambahkan.</p>"}
+    </div>
+  `;
+}
+  // =====================================
 // FORM TAMBAH DAN EDIT KONTAK
 // =====================================
 
@@ -1662,6 +1731,135 @@ function drawContactForm(item = null) {
       </button>
     </div>
   `;
+}
+  // =====================================
+// FORM TAMBAH DAN EDIT FOTO SELAMAT DATANG
+// =====================================
+
+function drawHomepageSlideForm(item = null) {
+  $("editor").innerHTML = `
+    <h2>${item ? "Edit Foto Selamat Datang" : "Tambah Foto Selamat Datang"}</h2>
+
+    <input type="hidden" name="slide_id"
+      value="${esc(item?.id || "")}">
+
+    <input type="hidden" name="current_image_url"
+      value="${esc(item?.image_url || "")}">
+
+    <label>Judul Foto (opsional)</label>
+    <input type="text" name="title"
+      value="${esc(item?.title || "")}"
+      placeholder="Contoh: Gedung Annasiriyah">
+
+    <label>Keterangan (opsional)</label>
+    <textarea name="caption"
+      placeholder="Masukkan keterangan foto">${esc(item?.caption || "")}</textarea>
+
+    <label>Foto Latar</label>
+    ${item?.image_url ? `
+      <img src="${esc(item.image_url)}"
+        style="width:100%;max-width:300px;height:160px;object-fit:cover;border-radius:10px;margin:10px 0;">
+    ` : ""}
+
+    <input type="file" name="image"
+      accept="image/jpeg,image/png,image/webp"
+      ${item ? "" : "required"}>
+
+    <small>Format JPG, PNG, atau WebP. Maksimal 5 MB.</small>
+
+    <label>Urutan Tampilan</label>
+    <input type="number" name="sort_order"
+      value="${esc(item?.sort_order ?? 0)}">
+
+    <label>
+      <input type="checkbox" name="is_active"
+        ${item?.is_active !== false ? "checked" : ""}>
+      Tampilkan di website
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="retry-button">
+        Simpan Foto
+      </button>
+
+      <button type="button" data-action="cancel">
+        Batal
+      </button>
+    </div>
+  `;
+}
+  // =====================================
+// SIMPAN FOTO SELAMAT DATANG
+// =====================================
+
+async function saveHomepageSlide(form) {
+  const fd = new FormData(form);
+
+  const id = fd.get("slide_id");
+  const file = fd.get("image");
+  let imageUrl = fd.get("current_image_url") || "";
+
+  if (file && file.size > 0) {
+    if (file.size > 5 * 1024 * 1024) {
+      return say("Ukuran foto maksimal 5 MB.", true);
+    }
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      return say("Format foto harus JPG, PNG, atau WebP.", true);
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+    const filePath = `homepage-slides/${crypto.randomUUID()}.${extension}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("website-media")
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (uploadError) {
+      return say("Gagal mengunggah foto: " + uploadError.message, true);
+    }
+
+    const { data: publicData } = supabase.storage
+      .from("website-media")
+      .getPublicUrl(filePath);
+
+    imageUrl = publicData.publicUrl;
+  }
+
+  if (!imageUrl) {
+    return say("Silakan pilih foto terlebih dahulu.", true);
+  }
+
+  const payload = {
+    title: fd.get("title") || null,
+    caption: fd.get("caption") || null,
+    image_url: imageUrl,
+    sort_order: Number(fd.get("sort_order") || 0),
+    is_active: fd.get("is_active") === "on",
+    updated_at: new Date().toISOString()
+  };
+
+  const query = id
+    ? supabase.from("homepage_slides").update(payload).eq("id", id)
+    : supabase.from("homepage_slides").insert(payload);
+
+  const { error } = await query;
+
+  if (error) {
+    return say("Gagal menyimpan foto: " + error.message, true);
+  }
+
+  say("Foto Selamat Datang berhasil disimpan.");
+  await loadHomepageSlides();
 }
   // =====================================
 // SIMPAN DAN EDIT KONTAK
@@ -2072,6 +2270,7 @@ function openTab(name) {
     { key: "unit_gallery", label: "Galeri Unit" },
     { key: "website_settings", label: "Pengaturan Website" },
     { key: "contact_items", label: "Kontak & Lokasi" }
+    { key: "homepage_slides", label: "Foto Selamat Datang" }
   ];
 
   $("tabs").innerHTML = menu.map(item => `
@@ -2133,7 +2332,10 @@ function openTab(name) {
     loadContactItems();
     return;
   }
-
+if (name === "homepage_slides") {
+  loadHomepageSlides();
+  return;
+}
   drawForm();
   load();
 }
@@ -2333,6 +2535,67 @@ $("editor").addEventListener("click", async event => {
     await loadContactItems();
     return;
   }
+    // TAMBAH FOTO SELAMAT DATANG
+  if (action === "slide-add") {
+    drawHomepageSlideForm();
+    return;
+  }
+
+  // EDIT FOTO SELAMAT DATANG
+  if (action === "slide-edit") {
+    const { data, error } = await supabase
+      .from("homepage_slides")
+      .select("*")
+      .eq("id", button.dataset.id)
+      .single();
+
+    if (error) {
+      return say("Gagal mengambil foto: " + error.message, true);
+    }
+
+    drawHomepageSlideForm(data);
+    return;
+  }
+
+  // HAPUS FOTO SELAMAT DATANG
+  if (action === "slide-delete") {
+    const confirmed = confirm("Yakin ingin menghapus foto ini?");
+    if (!confirmed) return;
+
+    const { error } = await supabase
+      .from("homepage_slides")
+      .delete()
+      .eq("id", button.dataset.id);
+
+    if (error) {
+      return say("Gagal menghapus foto: " + error.message, true);
+    }
+
+    say("Foto berhasil dihapus.");
+    await loadHomepageSlides();
+    return;
+  }
+
+  // AKTIFKAN / NONAKTIFKAN FOTO
+  if (action === "slide-toggle") {
+    const isActive = button.dataset.active === "true";
+
+    const { error } = await supabase
+      .from("homepage_slides")
+      .update({
+        is_active: !isActive,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", button.dataset.id);
+
+    if (error) {
+      return say("Gagal mengubah status foto: " + error.message, true);
+    }
+
+    say("Status foto berhasil diperbarui.");
+    await loadHomepageSlides();
+    return;
+  }
   // AKTIFKAN / NONAKTIFKAN KONTAK
 if (action === "contact-toggle") {
   const isActive = button.dataset.active === "true";
@@ -2412,6 +2675,10 @@ if (action === "contact-toggle") {
   await saveContactItem(event.target);
   return;
 }
+if (current === "homepage_slides") {
+  await saveHomepageSlide(event.target);
+  return;
+}      
 if (current === "leadership_profiles") {
   await saveLeadership(event.target);
   return;
