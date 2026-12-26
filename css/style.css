@@ -2527,3 +2527,73 @@ height: 110px;
   transform: scale(1.1) rotate(-5deg);
   box-shadow: 0 0 18px rgba(214,189,123,.5);
 }
+/* =====================================
+   SLIDESHOW KARTU SELAMAT DATANG
+===================================== */
+
+#welcome-card.has-slideshow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+}
+
+.welcome-slideshow-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.welcome-slide-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.welcome-slide-layer.is-visible {
+  opacity: 1;
+}
+
+#welcome-card.has-slideshow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(12, 45, 35, 0.88),
+    rgba(12, 45, 35, 0.38)
+  );
+  z-index: -1;
+}
+
+#welcome-card.has-slideshow .welcome-card-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 25px;
+  color: #fff;
+}
+
+#welcome-card.has-slideshow h3,
+#welcome-card.has-slideshow p {
+  color: #fff;
+}
+
+#welcome-card.has-slideshow .text-link {
+  color: #f1d99a;
+}
+
+@media (max-width: 600px) {
+  #welcome-card.has-slideshow {
+    min-height: 220px;
+  }
+
+  #welcome-card.has-slideshow .welcome-card-content {
+    padding: 20px;
+  }
+}
